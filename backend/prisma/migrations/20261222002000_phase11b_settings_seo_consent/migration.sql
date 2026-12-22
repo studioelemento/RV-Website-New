@@ -1,0 +1,92 @@
+-- Phase 11B: Website Settings, Advanced SEO & URL Redirects
+-- Compatible with MySQL 8.0+ and MariaDB 10.6+ (Hostinger Cloud Startup)
+
+CREATE TABLE `WebsiteSettings` (
+    `id` VARCHAR(30) NOT NULL,
+    `key` VARCHAR(30) NOT NULL DEFAULT 'default',
+    `websiteDisplayName` VARCHAR(120) NOT NULL,
+    `companyDisplayName` VARCHAR(160) NOT NULL,
+    `websiteDescription` VARCHAR(500) NOT NULL,
+    `businessEmail` VARCHAR(254) NULL,
+    `supportEmail` VARCHAR(254) NULL,
+    `phonePrimary` VARCHAR(40) NULL,
+    `phoneSecondary` VARCHAR(40) NULL,
+    `whatsappNumber` VARCHAR(40) NULL,
+    `whatsappMessage` VARCHAR(300) NULL,
+    `registeredAddress` VARCHAR(400) NULL,
+    `businessAddress` VARCHAR(400) NULL,
+    `businessHours` VARCHAR(160) NULL,
+    `googleMapsUrl` VARCHAR(500) NULL,
+    `socialLinksJson` JSON NOT NULL,
+    `primaryLogoUrl` VARCHAR(500) NOT NULL,
+    `primaryLogoAlt` VARCHAR(200) NOT NULL,
+    `whiteLogoUrl` VARCHAR(500) NOT NULL,
+    `whiteLogoAlt` VARCHAR(200) NOT NULL,
+    `footerLogoUrl` VARCHAR(500) NOT NULL,
+    `footerLogoAlt` VARCHAR(200) NOT NULL,
+    `faviconUrl` VARCHAR(500) NOT NULL,
+    `defaultOgImageUrl` VARCHAR(500) NULL,
+    `defaultOgImageAlt` VARCHAR(200) NULL,
+    `headerNavJson` JSON NOT NULL,
+    `footerConfigJson` JSON NOT NULL,
+    `defaultSeoTitle` VARCHAR(160) NOT NULL,
+    `defaultMetaDescription` VARCHAR(320) NOT NULL,
+    `titleSuffix` VARCHAR(80) NOT NULL,
+    `canonicalOrigin` VARCHAR(200) NOT NULL,
+    `gscVerificationToken` VARCHAR(160) NULL,
+    `robotsExtraDisallowJson` JSON NOT NULL,
+    `cookieBannerEnabled` BOOLEAN NOT NULL DEFAULT true,
+    `cookieBannerHeading` VARCHAR(140) NOT NULL,
+    `cookieBannerBody` VARCHAR(600) NOT NULL,
+    `cookiePolicyVersion` VARCHAR(40) NOT NULL,
+    `cookieExpiryDays` INTEGER NOT NULL DEFAULT 180,
+    `updatedByAdminId` VARCHAR(30) NULL,
+    `updatedByEmail` VARCHAR(254) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `WebsiteSettings_key_key`(`key`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `SeoPageMetadata` (
+    `id` VARCHAR(30) NOT NULL,
+    `pageKey` VARCHAR(80) NOT NULL,
+    `label` VARCHAR(120) NOT NULL,
+    `routePath` VARCHAR(200) NOT NULL,
+    `seoTitle` VARCHAR(160) NULL,
+    `metaDescription` VARCHAR(320) NULL,
+    `canonicalUrl` VARCHAR(500) NULL,
+    `ogTitle` VARCHAR(160) NULL,
+    `ogDescription` VARCHAR(320) NULL,
+    `ogImageUrl` VARCHAR(500) NULL,
+    `ogImageAlt` VARCHAR(200) NULL,
+    `noIndex` BOOLEAN NOT NULL DEFAULT false,
+    `sitemapPriority` DECIMAL(3, 2) NULL,
+    `sitemapChangeFreq` VARCHAR(20) NULL,
+    `updatedByAdminId` VARCHAR(30) NULL,
+    `updatedByEmail` VARCHAR(254) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `SeoPageMetadata_pageKey_key`(`pageKey`),
+    INDEX `SeoPageMetadata_routePath_idx`(`routePath`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `UrlRedirect` (
+    `id` VARCHAR(30) NOT NULL,
+    `sourcePath` VARCHAR(255) NOT NULL,
+    `targetPath` VARCHAR(500) NOT NULL,
+    `statusCode` INTEGER NOT NULL DEFAULT 308,
+    `isActive` BOOLEAN NOT NULL DEFAULT true,
+    `note` VARCHAR(240) NULL,
+    `createdByAdminId` VARCHAR(30) NULL,
+    `createdByEmail` VARCHAR(254) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+
+    UNIQUE INDEX `UrlRedirect_sourcePath_key`(`sourcePath`),
+    INDEX `UrlRedirect_isActive_idx`(`isActive`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

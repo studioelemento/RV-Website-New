@@ -1,0 +1,49 @@
+import { adminChallengeCookieName, adminSecurityDefaults } from "@shared/admin";
+import { adminCookieOptions, relayAdminBackend } from "@/lib/backend-relay";
+import { adminNoStoreJson, ensureAdminRelayEnabled, readRelayBody } from "@/lib/relay-route";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST(request: Request) {
+  const disabled = ensureAdminRelayEnabled();
+  if (disabled) return disabled;
+
+  const parsed = await readRelayBody(request);
+  if (!parsed.ok) return parsed.response;
+
+  const relayed = await relayAdminBackend("/api/v1/admin/auth/login", {
+    method: "POST",
+    body: {
+      email: parsed.data.email,
+      password: parsed.data.password,
+    },
+  });
+
+  if (!relayed.ok || relayed.payload.ok !== true || !relayed.payload.data) {
+    return adminNoStoreJson(relayed.payload, relayed.status);
+  }
+
+  const data = relayed.payload.data as {
+    step: "MFA_ENROLMENT_REQUIRED" | "MFA_VERIFICATION_REQUIRED";
+    challengeExpiresAt: string;
+    challengeToken: string;
+  };
+
+  const response = adminNoStoreJson(
+    {
+      ok: true,
+      data: {
+        step: data.step,
+        challengeExpiresAt: data.challengeExpiresAt,
+      },
+    },
+    200,
+  );
+  response.cookies.set(
+    adminChallengeCookieName,
+    data.challengeToken,
+    adminCookieOptions(adminSecurityDefaults.mfaChallengeMinutes * 60),
+  );
+  return response;
+}

@@ -1,0 +1,82 @@
+.portfolio-hero {
+  background: var(--rv-stone);
+  padding-block: 0.75rem clamp(2.75rem, 6.25vw, 6rem);
+}
+.portfolio-hero-copy {
+  display: grid;
+  align-items: end;
+  gap: 0.7rem clamp(1.5rem, 7vw, 7rem);
+  margin-top: clamp(1rem, 3.6vw, 3.5rem);
+  border-top: 1px solid var(--rv-border);
+  padding-top: clamp(1.35rem, 3.4vw, 3rem);
+}
+.portfolio-hero h1 { max-width: 18ch; }
+.portfolio-hero h1 span { display: block; }
+.portfolio-hero-copy > p {
+  max-width: 45ch;
+  color: var(--rv-secondary);
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+}
+.portfolio-label {
+  margin-bottom: 0.55rem;
+  color: var(--rv-secondary);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+.portfolio-showcase { padding-block: clamp(2.8rem, 6.3vw, 6rem); }
+.portfolio-showcase-grid {
+  display: grid;
+  align-items: start;
+  gap: clamp(1.35rem, 5.75vw, 5rem);
+}
+.portfolio-photo { position: relative; overflow: hidden; aspect-ratio: 1.22; background: var(--rv-stone); }
+.portfolio-photo img { object-fit: cover; object-position: center 59%; }
+.portfolio-showcase-copy { min-width: 0; align-self: center; }
+.portfolio-introduction { margin-top: 0.85rem; max-width: 55ch; color: var(--rv-muted-text); }
+.portfolio-offerings { margin-top: 1.25rem; border-top: 1px solid var(--rv-border); }
+.portfolio-offerings > div { padding-block: 0.65rem; border-bottom: 1px solid var(--rv-border); }
+.portfolio-offerings dt { color: var(--rv-primary); font-size: 0.9rem; font-weight: 650; }
+.portfolio-offerings dd { margin-top: 0.15rem; color: var(--rv-muted-text); font-size: 0.875rem; }
+.portfolio-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem 1.15rem; margin-top: 1.2rem; }
+.portfolio-button, .portfolio-shop-link { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 2.75rem; font-size: 0.875rem; font-weight: 650; }
+.portfolio-button {
+  justify-content: center;
+  padding: 0.5rem 0.8rem;
+  border-radius: var(--rv-radius);
+  background: var(--rv-primary);
+  color: var(--rv-surface);
+  text-decoration: none;
+  transition: background-color var(--rv-transition);
+}
+.portfolio-button:is(:hover, :active) { background: var(--rv-secondary); color: var(--rv-surface); text-decoration: none; }
+.portfolio-button svg { flex: none; }
+
+.portfolio-commitments { padding-block: clamp(2.7rem, 5.4vw, 5.4rem); }
+.portfolio-commitments .rv-container { display: grid; gap: 1.5rem clamp(1.5rem, 5vw, 4.5rem); }
+.portfolio-commitment-list { border-top: 1px solid var(--rv-border); }
+.portfolio-commitment-list li { padding: 0.9rem 0; border-bottom: 1px solid var(--rv-border); }
+.portfolio-commitment-list h3 { font-family: var(--font-heading); color: var(--rv-primary); font-size: 1.05rem; font-weight: 700; }
+.portfolio-commitment-list p { margin-top: 0.3rem; color: var(--rv-secondary); max-width: 56ch; }
+
+.portfolio-closing { background: var(--rv-primary); border-bottom: 1px solid rgb(255 255 255 / 20%); --rv-focus: var(--rv-surface); }
+.portfolio-closing .rv-container { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.2rem 2rem; }
+.portfolio-closing h2 { color: var(--rv-surface); max-width: 24ch; }
+.portfolio-closing p { margin-top: 0.65rem; max-width: 52ch; color: var(--rv-footer-text); }
+.portfolio-closing .portfolio-button { background: var(--rv-surface); color: var(--rv-primary); }
+.portfolio-closing .portfolio-button:is(:hover, :active) { background: var(--rv-stone); }
+
+@media (min-width: 48rem) {
+  .portfolio-hero-copy { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); }
+  .portfolio-hero-copy > p { padding-bottom: 0.35rem; }
+  .portfolio-showcase-grid { grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr); align-items: center; }
+  .portfolio-showcase-reverse { grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr); }
+  .portfolio-showcase-reverse .portfolio-photo { grid-column: 2; grid-row: 1; }
+  .portfolio-showcase-reverse .portfolio-showcase-copy { grid-column: 1; grid-row: 1; }
+  .portfolio-commitments .rv-container { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+}
+@media (min-width: 68rem) {
+  .portfolio-offerings > div { display: grid; grid-template-columns: minmax(8rem, 0.75fr) minmax(0, 1.25fr); gap: 0.75rem; }
+  .portfolio-offerings dd { margin-top: 0; }
+}

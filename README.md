@@ -1,0 +1,70 @@
+# RV Brothers Business Consortium
+
+The foundation supports a corporate website with integrated eCommerce and guest checkout. Phase 2A adds the shared website shell and development route previews. The [development roadmap](docs/DEVELOPMENT_ROADMAP.md) tracks later phases and their review checkpoints.
+
+The stack uses React, Next.js App Router, TypeScript, Node.js, Tailwind CSS, Prisma ORM, MySQL, and Lucide React. npm workspaces share a lockfile while each application owns its Next.js and TypeScript configuration.
+
+| Path | Purpose |
+| --- | --- |
+| `website/` | Public Next.js application and server-side REST client |
+| `backend/` | Node.js Route Handlers, services, and central Prisma configuration |
+| `admin/` | Administration Next.js App Router portal (port `3002`, no direct DB access) |
+| `shared/` | Shared TypeScript contracts, constants, and validation utilities |
+| `docs/` | Requirements, design, architecture, roadmap, and development records |
+
+## Local setup
+
+Use Node.js 22.13+ in the 22.x line or Node.js 24.x, npm, and access to MySQL 8 or later for database verification.
+
+```powershell
+npm ci
+Copy-Item website/.env.example website/.env.local
+Copy-Item backend/.env.example backend/.env
+npm run prisma:validate
+npm run prisma:generate
+```
+
+Use a MySQL administrative account to create the development database if needed. Replace the example password with a unique secret and use an existing dedicated account if one is already provisioned.
+
+```sql
+CREATE DATABASE IF NOT EXISTS rvbrothers CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE USER 'rvbrothers_dev'@'localhost' IDENTIFIED BY 'replace-with-a-unique-secret';
+GRANT SELECT, INSERT ON rvbrothers.* TO 'rvbrothers_dev'@'localhost';
+```
+
+Use a migration account with the privileges needed to apply the reviewed SQL and maintain the Prisma migration history. The example account is for application runtime.
+
+Edit `backend/.env` and set `DATABASE_URL` to `mysql://rvbrothers_dev:ENCODED_PASSWORD@localhost:3306/rvbrothers`. Percent-encode reserved characters in the username or password. Leave `API_BASE_URL=http://localhost:3001` in `website/.env.local` for the default setup. Restart the applications after changing their environments. For production, inject secrets and runtime environment values through the host.
+
+The local npm scripts pass ports 3000 and 3001 directly to Next.js. The `PORT` template entry records the backend default for hosting, where the startup command can use the host-provided port. Keep database credentials in the backend environment. For a remote MySQL instance that requires TLS, append `?sslaccept=strict` to enable certificate-verified TLS using Node.js trust roots.
+
+Use `npm run prisma:deploy` with the migration account against the intended local development database, then run `npm run prisma:status`. The Phase 3D migration creates the enquiry tables. See the [database architecture](docs/DATABASE_ARCHITECTURE.md).
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start website, backend, and admin together |
+| `npm run dev:website` | Start the website on port 3000 |
+| `npm run dev:backend` | Start the backend on port 3001 |
+| `npm run dev:admin` | Start the administration portal on port 3002 |
+| `npm run lint` | Lint all workspaces (`website`, `backend`, `admin`) |
+| `npm run typecheck` | Generate Next.js route types and check TypeScript across workspaces |
+| `npm run build` | Build all workspaces for production |
+| `npm run prisma:validate` | Validate the backend schema |
+| `npm run prisma:generate` | Generate the backend Prisma client |
+| `npm run prisma:status` | Inspect migration status on the configured database |
+| `npm run prisma:deploy` | Apply reviewed migrations to the configured database |
+| `npm run admin:provision -- --confirm-super-admin` | Interactive owner-controlled Super Admin provisioning (see [admin account setup](docs/ADMIN_ACCOUNT_SETUP.md)) |
+
+## Local URLs
+
+- Website at <http://localhost:3000>
+- Backend at <http://localhost:3001>
+- Admin portal at <http://localhost:3002>
+- Application health at <http://localhost:3001/api/v1/health>
+- Database health at <http://localhost:3001/api/v1/health/database>
+
+Application health returns HTTP 200. Development database health returns 200 after a successful query or 503 if the database is unavailable. The database route returns 404 in production. Use <http://localhost:3000/api/health/backend> for the website-side backend reachability check in development. See the [design system](docs/DESIGN_SYSTEM.md#preview-access) for staging preview access.
+
+See [development status](docs/DEVELOPMENT_STATUS.md) for verified results and pending configuration.

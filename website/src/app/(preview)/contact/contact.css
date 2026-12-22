@@ -1,0 +1,31 @@
+.contact-hero {
+  padding-block: 0.7rem clamp(2.25rem, 5vw, 4.25rem);
+  background: var(--rv-stone);
+}
+.contact-hero-copy { padding-top: clamp(1rem, 3vw, 2.5rem); }
+.contact-hero-copy > p { margin-top: 0.65rem; color: var(--rv-secondary); max-width: 56ch; }
+.contact-layout { display: grid; gap: clamp(2rem, 6vw, 6rem); }
+.contact-information { min-width: 0; }
+.contact-information address { font-style: normal; }
+.contact-methods { margin-top: 1.35rem; border-top: 1px solid var(--rv-border); }
+.contact-methods > div { padding-block: 0.65rem; border-bottom: 1px solid var(--rv-border); }
+.contact-methods dt { display: flex; gap: 0.75rem; align-items: center; color: var(--rv-primary); font-weight: 650; }
+.contact-methods dd { padding: 0.1rem 0 0 1.8125rem; color: var(--rv-muted); overflow-wrap: anywhere; }
+.contact-methods svg { align-self: center; color: var(--rv-secondary); }
+.contact-methods a { display: inline-flex; align-items: center; min-height: 2rem; }
+.contact-form-pane { min-width: 0; padding: clamp(1rem, 3.2vw, 2.25rem); border: 1px solid var(--rv-border); border-radius: var(--rv-radius); background: var(--rv-surface); }
+.contact-form-pane > p { color: var(--rv-muted); margin: 0.45rem 0 1.1rem; }
+.enquiry-form fieldset { min-width: 0; }
+.enquiry-fields { display: grid; gap: 0.9rem 1rem; }
+.enquiry-privacy { margin-block: 1rem 1.15rem; }
+.enquiry-privacy > a { display: inline-flex; min-height: 2rem; align-items: center; font-size: 0.875rem; }
+.enquiry-feedback { border-inline-start: 3px solid var(--rv-secondary); background: var(--rv-stone); padding: 0.85rem 1rem; margin-bottom: 1rem; color: var(--rv-primary); overflow-wrap: anywhere; }
+.enquiry-feedback strong { display: flex; gap: 0.5rem; align-items: center; }
+.enquiry-feedback-error { border-inline-start-color: var(--rv-error); color: var(--rv-error); }
+@media (min-width: 48rem) {
+  .contact-layout { grid-template-columns: minmax(0, 0.73fr) minmax(0, 1.27fr); }
+}
+@media (min-width: 64rem) {
+  .enquiry-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .enquiry-message { grid-column: 1 / -1; }
+}

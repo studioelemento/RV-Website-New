@@ -1,0 +1,53 @@
+{
+  "name": "@rv-brothers/backend",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3001",
+    "start": "next start --port 3001",
+    "build": "next build",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "prisma:validate": "prisma validate",
+    "prisma:generate": "prisma generate",
+    "prisma:status": "prisma migrate status",
+    "prisma:deploy": "prisma migrate deploy",
+    "prebuild": "npm run prisma:generate",
+    "pretypecheck": "npm run prisma:generate",
+    "predev": "npm run prisma:generate",
+    "catalogue:import": "node --conditions=react-server --import tsx scripts/catalogue-import.ts",
+    "catalogue:verify": "node --conditions=react-server --import tsx scripts/catalogue-verify.ts",
+    "cart:preview-fixture": "node --conditions=react-server --import tsx scripts/cart-preview-fixture.ts",
+    "maintenance:cleanup": "node --conditions=react-server --import tsx scripts/maintenance-cleanup.ts",
+    "article:import": "node --conditions=react-server --import tsx scripts/article-import.ts",
+    "article:preview-fixture": "node --conditions=react-server --import tsx scripts/article-preview-fixture.ts",
+    "policy:seed": "node --conditions=react-server --import tsx scripts/policy-seed.ts",
+    "admin:provision": "node --conditions=react-server --import tsx scripts/admin-provision.ts",
+    "dashboard:preview-fixture": "node --conditions=react-server --import tsx scripts/dashboard-preview-fixture.ts",
+    "order:preview-fixture": "node --conditions=react-server --import tsx scripts/order-preview-fixture.ts",
+    "phase9b:preview-fixture": "node --conditions=react-server --import tsx scripts/phase9b-preview-fixture.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-mariadb": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "dotenv": "^17.2.3",
+    "fflate": "^0.8.4",
+    "next": "16.5.1",
+    "nodemailer": "^10.6.8",
+    "pdf-lib": "^1.17.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/nodemailer": "^8.0.2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "10.16.0",
+    "eslint-config-next": "16.5.1",
+    "prisma": "7.10.1",
+    "tsx": "4.23.15",
+    "typescript": "~5.9.3"
+  }
+}

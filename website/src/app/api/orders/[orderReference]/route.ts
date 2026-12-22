@@ -1,0 +1,17 @@
+import { relayOrderRequest } from "@/lib/order-relay";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type RouteContext = {
+  params: Promise<{ orderReference: string }>;
+};
+
+export async function GET(request: Request, context: RouteContext) {
+  const { orderReference } = await context.params;
+  return relayOrderRequest({
+    request,
+    method: "GET",
+    backendPath: `/api/v1/orders/${encodeURIComponent(orderReference)}`,
+  });
+}

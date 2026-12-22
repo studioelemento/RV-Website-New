@@ -1,0 +1,41 @@
+{
+  "name": "rv-brothers",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": "^22.13.0 || ^24.0.0"
+  },
+  "workspaces": [
+    "website",
+    "backend",
+    "admin"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others --names website,backend,admin \"npm run dev:website\" \"npm run dev:backend\" \"npm run dev:admin\"",
+    "dev:website": "npm run dev --workspace website",
+    "dev:backend": "npm run dev --workspace backend",
+    "dev:admin": "npm run dev --workspace admin",
+    "lint": "npm run lint --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "build": "npm run build --workspaces",
+    "prisma:validate": "npm run prisma:validate --workspace backend",
+    "prisma:generate": "npm run prisma:generate --workspace backend",
+    "prisma:status": "npm run prisma:status --workspace backend",
+    "prisma:deploy": "npm run prisma:deploy --workspace backend",
+    "catalogue:import": "npm run catalogue:import --workspace backend",
+    "catalogue:verify": "npm run catalogue:verify --workspace backend",
+    "cart:preview-fixture": "npm run cart:preview-fixture --workspace backend",
+    "admin:provision": "npm run admin:provision --workspace backend --",
+    "dashboard:preview-fixture": "npm run dashboard:preview-fixture --workspace backend --",
+    "order:preview-fixture": "npm run order:preview-fixture --workspace backend --",
+    "phase9b:preview-fixture": "npm run phase9b:preview-fixture --workspace backend --"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
+  }
+}

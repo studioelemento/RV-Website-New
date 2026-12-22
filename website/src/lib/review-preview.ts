@@ -1,0 +1,26 @@
+import "server-only";
+
+export type CaptchaClientConfig = {
+  provider: "turnstile";
+  siteKey: string;
+  configured: boolean;
+};
+
+export function reviewSubmissionEnabled() {
+  return process.env.NODE_ENV === "development"
+    || (process.env.ENABLE_SITE_PREVIEW === "true" && process.env.ENABLE_REVIEW_PREVIEW === "true");
+}
+
+export function getCaptchaClientConfig(): CaptchaClientConfig {
+  const provider = (process.env.NEXT_PUBLIC_CAPTCHA_PROVIDER ?? "turnstile").trim().toLowerCase();
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "";
+  const configured = provider === "turnstile"
+    && siteKey.length > 0
+    && siteKey !== "YOUR_CLOUDFLARE_TURNSTILE_SITE_KEY";
+
+  return {
+    provider: "turnstile",
+    siteKey: configured ? siteKey : "",
+    configured,
+  };
+}

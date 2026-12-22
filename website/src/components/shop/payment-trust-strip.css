@@ -1,0 +1,87 @@
+/* Shared Razorpay payment trust strip */
+.payment-trust-strip {
+  margin-top: 1rem;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid var(--rv-border);
+  border-radius: 0.5rem;
+  background: var(--rv-stone);
+  display: grid;
+  gap: 0.55rem;
+}
+
+.payment-trust-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.payment-trust-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  color: var(--rv-primary);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.payment-trust-badge svg {
+  color: var(--pdp-accent-green, #2c6b43);
+  flex: none;
+}
+
+.payment-trust-gateway-logo {
+  width: auto;
+  height: 1.05rem;
+}
+
+.payment-trust-methods {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.95rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--rv-border) 75%, transparent);
+}
+
+.payment-trust-logo,
+.payment-trust-channel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.payment-trust-logo img {
+  display: block;
+  width: auto;
+  height: 0.875rem;
+}
+
+.payment-trust-logo--mastercard img {
+  height: 1.1rem;
+}
+
+.payment-trust-logo--visa img {
+  height: 0.72rem;
+}
+
+.payment-trust-channel {
+  color: var(--rv-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.payment-trust-preview-note {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--rv-secondary);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.payment-trust-preview-note svg {
+  flex: none;
+}

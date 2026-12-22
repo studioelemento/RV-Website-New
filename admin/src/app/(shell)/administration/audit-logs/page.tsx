@@ -1,0 +1,9 @@
+import type { Metadata } from "next";
+import { AdminProtectedModulePage } from "@/components/shell/protected-module-page";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Audit Logs | RV Brothers Admin" };
+
+export default function AdministrationAuditLogsPage() {
+  return <AdminProtectedModulePage moduleKey="adminAuditLogs" />;
+}

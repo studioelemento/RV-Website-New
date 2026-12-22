@@ -1,0 +1,2432 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum EnquiryCategory {
+  GENERAL
+  INDUSTRIAL_FASTENERS_BEARINGS
+  EDUCATIONAL_TOYS
+  FMCG_HEALTH_ESSENTIALS
+  DISTRIBUTION_PARTNERSHIPS
+  PRODUCT_ORDER_SUPPORT
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_PROGRESS
+  AWAITING_RESPONSE
+  RESOLVED
+  CLOSED
+  SPAM
+}
+
+model Enquiry {
+  id                    String                 @id @default(cuid()) @db.VarChar(30)
+  reference             String                 @unique @db.VarChar(32)
+  submissionKey         String                 @unique @db.Char(36)
+  payloadHash           String                 @db.Char(64)
+  duplicateKey          String                 @unique @db.Char(64)
+  fullName              String                 @db.VarChar(120)
+  organisation          String?                @db.VarChar(160)
+  email                 String                 @db.VarChar(254)
+  mobile                String                 @db.VarChar(16)
+  category              EnquiryCategory
+  subject               String                 @db.VarChar(160)
+  message               String                 @db.Text
+  status                EnquiryStatus          @default(NEW)
+  privacyAcknowledgedAt  DateTime
+  privacyPolicyVersion   String?                @db.VarChar(40)
+  sourcePage             String?                @db.VarChar(100)
+  resolvedAt             DateTime?
+  anonymizedAt           DateTime?
+  legalHold              Boolean                @default(false)
+  createdAt              DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  statusHistory         EnquiryStatusHistory[]
+  notes                 EnquiryNote[]
+
+  @@index([status, createdAt])
+  @@index([category, createdAt])
+}
+
+model EnquiryStatusHistory {
+  id             String         @id @default(cuid()) @db.VarChar(30)
+  enquiryId      String         @db.VarChar(30)
+  enquiry        Enquiry        @relation(fields: [enquiryId], references: [id], onDelete: Restrict)
+  previousStatus EnquiryStatus?
+  status         EnquiryStatus
+  changedAt      DateTime       @default(now())
+
+  @@index([enquiryId, changedAt])
+}
+
+model EnquiryNote {
+  id        String   @id @default(cuid()) @db.VarChar(30)
+  enquiryId String   @db.VarChar(30)
+  enquiry   Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Restrict)
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([enquiryId, createdAt])
+}
+
+enum CatalogueProductType {
+  SIMPLE
+  VARIABLE
+}
+
+enum CataloguePublication {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CatalogueVisibility {
+  VISIBLE
+  HIDDEN
+}
+
+enum CatalogueMediaSource {
+  WEBSITE_PUBLIC
+  LEGACY_HTTPS
+  BACKEND_MEDIA
+}
+
+enum CatalogueReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  HIDDEN
+  SPAM
+}
+
+enum CatalogueReviewSource {
+  WEBSITE
+  WOOCOMMERCE
+}
+
+enum InventoryMovementType {
+  RECEIPT
+  SALE
+  RETURN
+  ADJUSTMENT
+  RESERVATION
+  RELEASE
+}
+
+model Brand {
+  id          String                @id @default(cuid()) @db.VarChar(30)
+  name        String                @db.VarChar(120)
+  slug        String                @unique @db.VarChar(120)
+  sourceKey   String?               @unique @db.VarChar(120)
+  description String?               @db.Text
+  logoSource  CatalogueMediaSource?
+  logoKey     String?               @db.VarChar(1024)
+  logoAlt     String?               @db.VarChar(250)
+  isActive    Boolean               @default(true)
+  products    Product[]
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+}
+
+model Category {
+  id               String            @id @default(cuid()) @db.VarChar(30)
+  name             String            @db.VarChar(120)
+  slug             String            @unique @db.VarChar(120)
+  sourceKey        String?           @unique @db.VarChar(120)
+  description      String?           @db.Text
+  displayOrder     Int               @default(0)
+  isActive         Boolean           @default(true)
+  parentId         String?           @db.VarChar(30)
+  parent           Category?         @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+  children         Category[]        @relation("CategoryHierarchy")
+  products         ProductCategory[]
+  couponCategories CouponCategory[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([parentId, isActive])
+  @@index([isActive, displayOrder])
+}
+
+model Product {
+  id                  String                 @id @default(cuid()) @db.VarChar(30)
+  sourceKey           String?                @unique @db.VarChar(120)
+  sourceUrl           String?                @db.VarChar(512)
+  sourceName          String?                @db.VarChar(255)
+  sourceDescription   String?                @db.Text
+  name                String                 @db.VarChar(200)
+  slug                String                 @unique @db.VarChar(160)
+  type                CatalogueProductType
+  brandId             String                 @db.VarChar(30)
+  brand               Brand                  @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  shortDescription      String?                       @db.VarChar(500)
+  shortDescriptionItems ProductShortDescriptionItem[]
+  description           String?                       @db.Text
+  ingredients         String?                @db.Text
+  usageInstructions   String?                @db.Text
+  storageInstructions String?                @db.Text
+  packageInformation  String?                @db.VarChar(240)
+  hsnCode             String?                @db.VarChar(8)
+  gstRate             Decimal?               @db.Decimal(5, 2)
+  isFeatured          Boolean                @default(false)
+  featuredOrder       Int                    @default(0)
+  publication         CataloguePublication   @default(DRAFT)
+  visibility          CatalogueVisibility    @default(HIDDEN)
+  purchaseEnabled     Boolean                @default(false)
+  categories          ProductCategory[]
+  images              ProductImage[]
+  variants            ProductVariant[]
+  attributes          ProductAttribute[]
+  specifications      ProductSpecification[]
+  seo                 ProductSeo?
+  supportingContent   ProductSupportingContent?
+  slugHistory         ProductSlugHistory[]
+  related             RelatedProduct[]       @relation("RelatedFrom")
+  relatedFrom         RelatedProduct[]       @relation("RelatedTo")
+  reviews             ProductReview[]
+  couponProducts      CouponProduct[]
+  articleAssociations ArticleProductAssociation[]
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+
+  @@index([publication, visibility, createdAt])
+  @@index([brandId, publication, visibility])
+  @@index([publication, visibility, isFeatured])
+  @@index([featuredOrder])
+}
+
+model ProductCategory {
+  productId  String   @db.VarChar(30)
+  categoryId String   @db.VarChar(30)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@id([productId, categoryId])
+  @@index([categoryId, productId])
+}
+
+model ProductImage {
+  id         String               @id @default(cuid()) @db.VarChar(30)
+  productId  String               @db.VarChar(30)
+  product    Product              @relation(fields: [productId], references: [id], onDelete: Restrict)
+  source     CatalogueMediaSource
+  storageKey String               @db.VarChar(1024)
+  alt        String               @db.VarChar(250)
+  position   Int
+  variants   ProductVariant[]
+  seo        ProductSeo[]
+  supporting ProductSupportingContent[]
+
+  @@unique([productId, id])
+  @@unique([productId, position])
+}
+
+model ProductVariant {
+  id                String                  @id @default(cuid()) @db.VarChar(30)
+  productId         String                  @db.VarChar(30)
+  product           Product                 @relation(fields: [productId], references: [id], onDelete: Restrict)
+  sku               String                  @unique @db.VarChar(100)
+  sourceKey         String?                 @unique @db.VarChar(120)
+  combinationKey    String                  @db.Char(64)
+  regularPrice      Decimal?                @db.Decimal(12, 2)
+  salePrice         Decimal?                @db.Decimal(12, 2)
+  saleStartsAt      DateTime?
+  saleEndsAt        DateTime?
+  stockQuantity     Int?
+  lowStockThreshold Int?
+  maxOrderQuantity  Int?
+  manageStock       Boolean                 @default(false)
+  allowBackorders   Boolean                 @default(false)
+  weightGrams       Decimal?                @db.Decimal(10, 2)
+  lengthMm          Decimal?                @db.Decimal(10, 2)
+  widthMm           Decimal?                @db.Decimal(10, 2)
+  heightMm          Decimal?                @db.Decimal(10, 2)
+  imageId           String?                 @db.VarChar(30)
+  image             ProductImage?           @relation(fields: [productId, imageId], references: [productId, id], onDelete: Restrict)
+  isActive              Boolean                 @default(true)
+  selections            VariantAttributeValue[]
+  movements             InventoryMovement[]
+  cartItems             CartItem[]
+  directPurchaseIntents DirectPurchaseIntent[]
+  orderItems            OrderItem[]
+  inventoryReservations InventoryReservation[]
+  createdAt             DateTime                @default(now())
+  updatedAt             DateTime                @updatedAt
+
+  @@unique([productId, id])
+  @@unique([productId, combinationKey])
+  @@index([productId, isActive])
+}
+
+model ProductAttribute {
+  id        String           @id @default(cuid()) @db.VarChar(30)
+  productId String           @db.VarChar(30)
+  product   Product          @relation(fields: [productId], references: [id], onDelete: Restrict)
+  name      String           @db.VarChar(100)
+  key       String           @db.VarChar(100)
+  position  Int              @default(0)
+  values    AttributeValue[]
+
+  @@unique([id, productId])
+  @@unique([productId, key])
+}
+
+model AttributeValue {
+  id          String                  @id @default(cuid()) @db.VarChar(30)
+  attributeId String                  @db.VarChar(30)
+  productId   String                  @db.VarChar(30)
+  attribute   ProductAttribute        @relation(fields: [attributeId, productId], references: [id, productId], onDelete: Restrict)
+  label       String                  @db.VarChar(120)
+  key         String                  @db.VarChar(100)
+  position    Int                     @default(0)
+  selections  VariantAttributeValue[]
+
+  @@unique([productId, attributeId, id])
+  @@unique([attributeId, key])
+}
+
+model VariantAttributeValue {
+  productId   String         @db.VarChar(30)
+  variantId   String         @db.VarChar(30)
+  attributeId String         @db.VarChar(30)
+  valueId     String         @db.VarChar(30)
+  variant     ProductVariant @relation(fields: [productId, variantId], references: [productId, id], onDelete: Restrict)
+  value       AttributeValue @relation(fields: [productId, attributeId, valueId], references: [productId, attributeId, id], onDelete: Restrict)
+
+  @@id([variantId, attributeId])
+}
+
+model ProductSpecification {
+  productId String  @db.VarChar(30)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  label     String  @db.VarChar(120)
+  value     String  @db.VarChar(500)
+  position  Int     @default(0)
+
+  @@id([productId, label])
+}
+
+model ProductShortDescriptionItem {
+  id        String   @id @default(cuid()) @db.VarChar(30)
+  productId String   @db.VarChar(30)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  content   String   @db.VarChar(500)
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId, position])
+}
+
+model ProductSeo {
+  productId            String        @id @db.VarChar(30)
+  product              Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  title                String?       @db.VarChar(180)
+  description          String?       @db.VarChar(320)
+  focusKeyword         String?       @db.VarChar(160)
+  canonicalUrl         String?       @db.VarChar(512)
+  openGraphTitle       String?       @db.VarChar(180)
+  openGraphDescription String?       @db.VarChar(320)
+  openGraphImageId     String?       @db.VarChar(30)
+  openGraphImage       ProductImage? @relation(fields: [productId, openGraphImageId], references: [productId, id], onDelete: Restrict)
+  indexable            Boolean       @default(false)
+}
+
+model ProductSupportingContent {
+  productId   String                @id @db.VarChar(30)
+  product     Product               @relation(fields: [productId], references: [id], onDelete: Restrict)
+  enabled     Boolean               @default(false)
+  imageId     String?               @db.VarChar(30)
+  image       ProductImage?         @relation(fields: [productId, imageId], references: [productId, id], onDelete: Restrict)
+  imageSource CatalogueMediaSource?
+  imageKey    String?               @db.VarChar(1024)
+  imageAlt    String?               @db.VarChar(250)
+  heading     String?               @db.VarChar(200)
+  description String?               @db.Text
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+}
+
+model InventoryMovement {
+  id            String                @id @default(cuid()) @db.VarChar(30)
+  variantId     String                @db.VarChar(30)
+  variant       ProductVariant        @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  type          InventoryMovementType
+  quantityDelta Int
+  quantityAfter Int
+  reason        String?               @db.VarChar(80)
+  notes         String?               @db.VarChar(500)
+  actorAdminId  String?               @db.VarChar(30)
+  actorEmail    String?               @db.VarChar(254)
+  reference     String?               @db.VarChar(120)
+  createdAt     DateTime              @default(now())
+
+  @@index([variantId, createdAt])
+  @@index([createdAt])
+}
+
+model RelatedProduct {
+  productId        String  @db.VarChar(30)
+  relatedProductId String  @db.VarChar(30)
+  product          Product @relation("RelatedFrom", fields: [productId], references: [id], onDelete: Restrict)
+  relatedProduct   Product @relation("RelatedTo", fields: [relatedProductId], references: [id], onDelete: Restrict)
+  position         Int     @default(0)
+
+  @@id([productId, relatedProductId])
+}
+
+model ProductReview {
+  id                    String                    @id @default(cuid()) @db.VarChar(30)
+  productId             String                    @db.VarChar(30)
+  product               Product                   @relation(fields: [productId], references: [id], onDelete: Restrict)
+  displayName           String                    @db.VarChar(160)
+  email                 String?                   @db.VarChar(254)
+  rating                Int                       @db.UnsignedTinyInt
+  title                 String?                   @db.VarChar(200)
+  body                  String                    @db.Text
+  status                CatalogueReviewStatus     @default(PENDING)
+  source                CatalogueReviewSource     @default(WEBSITE)
+  legacyId              String?                   @db.VarChar(100)
+  importFingerprint     String?                   @unique @db.Char(64)
+  submissionKey         String?                   @unique @db.Char(36)
+  payloadHash           String?                   @db.Char(64)
+  duplicateKey          String?                   @unique @db.Char(64)
+  privacyAcknowledgedAt DateTime?
+  privacyPolicyVersion  String?                   @db.VarChar(40)
+  originalPublishedAt   DateTime?
+  approvedAt            DateTime?
+  createdAt             DateTime                  @default(now())
+  images                ReviewImage[]
+  replies               ReviewReply[]
+  moderationHistory     ReviewModerationHistory[]
+
+  @@unique([source, legacyId])
+  @@index([productId, status, originalPublishedAt, createdAt])
+  @@index([productId, status, rating])
+}
+
+model ReviewImage {
+  id         String               @id @default(cuid()) @db.VarChar(30)
+  reviewId   String               @db.VarChar(30)
+  review     ProductReview        @relation(fields: [reviewId], references: [id], onDelete: Restrict)
+  source     CatalogueMediaSource
+  storageKey String               @db.VarChar(1024)
+  alt        String               @db.VarChar(250)
+  position   Int
+
+  @@unique([reviewId, position])
+}
+
+model ReviewReply {
+  id                  String               @id @default(cuid()) @db.VarChar(30)
+  reviewId            String               @db.VarChar(30)
+  review              ProductReview        @relation(fields: [reviewId], references: [id], onDelete: Restrict)
+  authorName          String               @db.VarChar(160)
+  body                String               @db.Text
+  visible             Boolean              @default(false)
+  originalPublishedAt DateTime?
+  publishedAt         DateTime?
+  unpublishedAt       DateTime?
+  createdByAdminId    String?              @db.VarChar(30)
+  createdByEmail      String?              @db.VarChar(254)
+  updatedByAdminId    String?              @db.VarChar(30)
+  updatedByEmail      String?              @db.VarChar(254)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @default(now()) @updatedAt
+  histories           ReviewReplyHistory[]
+
+  @@index([reviewId, visible])
+}
+
+model ReviewReplyHistory {
+  id              String      @id @default(cuid()) @db.VarChar(30)
+  replyId         String      @db.VarChar(30)
+  reply           ReviewReply @relation(fields: [replyId], references: [id], onDelete: Restrict)
+  action          String      @db.VarChar(30)
+  previousBody    String?     @db.Text
+  body            String      @db.Text
+  previousVisible Boolean?
+  visible         Boolean
+  actorAdminId    String?     @db.VarChar(30)
+  actorEmail      String?     @db.VarChar(254)
+  changedAt       DateTime    @default(now())
+
+  @@index([replyId, changedAt])
+}
+
+model ReviewModerationHistory {
+  id             String                 @id @default(cuid()) @db.VarChar(30)
+  reviewId       String                 @db.VarChar(30)
+  review         ProductReview          @relation(fields: [reviewId], references: [id], onDelete: Restrict)
+  previousStatus CatalogueReviewStatus?
+  status         CatalogueReviewStatus
+  reason         String?                @db.VarChar(500)
+  actorAdminId   String?                @db.VarChar(30)
+  actorEmail     String?                @db.VarChar(254)
+  changedAt      DateTime               @default(now())
+
+  @@index([reviewId, changedAt])
+  @@index([actorAdminId, changedAt])
+}
+
+enum CartStatus {
+  ACTIVE
+  EXPIRED
+  CONVERTED
+  ABANDONED
+}
+
+enum DirectPurchaseStatus {
+  ACTIVE
+  EXPIRED
+  CONVERTED
+  CANCELLED
+}
+
+model Cart {
+  id               String          @id @default(cuid()) @db.VarChar(30)
+  sessionTokenHash String          @unique @db.Char(64)
+  status           CartStatus      @default(ACTIVE)
+  expiresAt        DateTime
+  convertedAt      DateTime?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  items            CartItem[]
+  actionKeys       CartActionKey[]
+  checkoutDraft    CheckoutDraft?
+
+  @@index([status, expiresAt])
+}
+
+model CartItem {
+  id                String         @id @default(cuid()) @db.VarChar(30)
+  cartId            String         @db.VarChar(30)
+  cart              Cart           @relation(fields: [cartId], references: [id], onDelete: Restrict)
+  variantId         String         @db.VarChar(30)
+  variant           ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  quantity          Int
+  observedUnitPrice Decimal?       @db.Decimal(12, 2)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@unique([cartId, variantId])
+  @@index([variantId])
+}
+
+model CartActionKey {
+  id          String   @id @default(cuid()) @db.VarChar(30)
+  cartId      String   @db.VarChar(30)
+  cart        Cart     @relation(fields: [cartId], references: [id], onDelete: Restrict)
+  actionKey   String   @db.Char(36)
+  payloadHash String   @db.Char(64)
+  createdAt   DateTime @default(now())
+
+  @@unique([cartId, actionKey])
+}
+
+model DirectPurchaseIntent {
+  id                String               @id @default(cuid()) @db.VarChar(30)
+  tokenHash         String               @unique @db.Char(64)
+  actionKey         String?              @unique @db.Char(36)
+  variantId         String               @db.VarChar(30)
+  variant           ProductVariant       @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  quantity          Int
+  observedUnitPrice Decimal?             @db.Decimal(12, 2)
+  status            DirectPurchaseStatus @default(ACTIVE)
+  expiresAt         DateTime
+  convertedAt       DateTime?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  checkoutDraft     CheckoutDraft?
+
+  @@index([status, expiresAt])
+}
+
+enum CheckoutSource {
+  CART
+  BUY_NOW
+}
+
+enum CheckoutDraftStatus {
+  ACTIVE
+  VALIDATED
+  EXPIRED
+  CONVERTED
+}
+
+model CheckoutDraft {
+  id                            String                @id @default(cuid()) @db.VarChar(30)
+  source                        CheckoutSource
+  status                        CheckoutDraftStatus   @default(ACTIVE)
+  cartId                        String?               @unique @db.VarChar(30)
+  cart                          Cart?                 @relation(fields: [cartId], references: [id], onDelete: Restrict)
+  directPurchaseIntentId        String?               @unique @db.VarChar(30)
+  directPurchaseIntent          DirectPurchaseIntent? @relation(fields: [directPurchaseIntentId], references: [id], onDelete: Restrict)
+  fullName                      String?               @db.VarChar(120)
+  email                         String?               @db.VarChar(254)
+  mobile                        String?               @db.VarChar(20)
+  deliveryCountry               String                @default("IN") @db.Char(2)
+  deliveryAddressLine1          String?               @db.VarChar(240)
+  deliveryLocality              String?               @db.VarChar(160)
+  deliveryLandmark              String?               @db.VarChar(160)
+  deliveryPostalCode            String?               @db.VarChar(10)
+  deliveryCity                  String?               @db.VarChar(120)
+  deliveryStateCode             String?               @db.VarChar(10)
+  billingSameAsDelivery         Boolean               @default(true)
+  billingFullName               String?               @db.VarChar(120)
+  billingCountry                String                @default("IN") @db.Char(2)
+  billingAddressLine1           String?               @db.VarChar(240)
+  billingLocality               String?               @db.VarChar(160)
+  billingLandmark               String?               @db.VarChar(160)
+  billingPostalCode             String?               @db.VarChar(10)
+  billingCity                   String?               @db.VarChar(120)
+  billingStateCode              String?               @db.VarChar(10)
+  gstInvoiceRequested           Boolean               @default(false)
+  businessLegalName             String?               @db.VarChar(160)
+  gstin                         String?               @db.VarChar(15)
+  termsAndPrivacyAcknowledgedAt DateTime?
+  termsVersion                  String?               @db.VarChar(40)
+  privacyPolicyVersion          String?               @db.VarChar(40)
+  shippingPolicyVersion         String?               @db.VarChar(40)
+  returnRefundPolicyVersion     String?               @db.VarChar(40)
+  marketingConsentOptIn         Boolean               @default(false)
+  marketingConsentVersion       String?               @db.VarChar(40)
+  marketingConsentAt            DateTime?
+  validatedSubtotal             Decimal?              @db.Decimal(12, 2)
+  validatedAt                   DateTime?
+  validationKey                 String?               @db.Char(36)
+  appliedCouponCode             String?               @db.VarChar(40)
+  expiresAt                     DateTime
+  convertedAt                   DateTime?
+  createdAt                     DateTime              @default(now())
+  updatedAt                     DateTime              @updatedAt
+
+  @@index([status, expiresAt])
+}
+
+enum CouponDiscountType {
+  FIXED
+  PERCENTAGE
+}
+
+enum CouponRedemptionStatus {
+  APPLIED
+  REDEEMED
+  RELEASED
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  PROCESSING
+  PACKED
+  SHIPPED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  RETURNED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  PAID
+  FAILED
+  PARTIALLY_REFUNDED
+  REFUNDED
+  EXPIRED
+}
+
+enum PaymentGateway {
+  RAZORPAY
+}
+
+enum OrderAddressType {
+  DELIVERY
+  BILLING
+}
+
+enum TaxSupplyType {
+  INTRA_STATE
+  INTER_STATE
+  UNCONFIGURED
+}
+
+enum InventoryReservationStatus {
+  ACTIVE
+  CONSUMED
+  RELEASED
+  EXPIRED
+}
+
+enum CancellationRequestStatus {
+  PENDING_REVIEW
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+enum ReturnIssueCategory {
+  DAMAGED
+  INCORRECT
+  MISSING
+  DEFECTIVE
+  LEGAL_OTHER
+  CHANGE_OF_MIND
+}
+
+enum ReturnCaseStatus {
+  RECEIVED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  RESOLUTION_IN_PROGRESS
+  RESOLVED
+}
+
+enum ReturnResolutionType {
+  REPLACEMENT
+  FULL_REFUND
+  PARTIAL_REFUND
+  OTHER_LAWFUL
+}
+
+enum ReturnItemDisposition {
+  PENDING_INSPECTION
+  RESTOCKED_SELLABLE
+  QUARANTINED_DAMAGED
+  EXPIRED_WRITEOFF
+  NOT_RETURNED
+}
+
+enum RefundType {
+  FULL
+  PARTIAL
+}
+
+enum RefundStatus {
+  REQUESTED
+  APPROVED
+  AWAITING_INITIATION
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+  REJECTED
+}
+
+enum NotificationEventStatus {
+  PENDING
+  PROCESSING
+  SENT
+  DISPATCHED
+  FAILED
+  RETRY_SCHEDULED
+  PERMANENTLY_FAILED
+  SKIPPED_DEV
+}
+
+model ShippingWeightSlab {
+  id               String    @id @default(cuid()) @db.VarChar(30)
+  label            String?   @db.VarChar(120)
+  minWeightGrams   Int
+  maxWeightGrams   Int
+  chargeInr        Decimal   @db.Decimal(12, 2)
+  isActive         Boolean   @default(false)
+  isPreviewFixture Boolean   @default(false)
+  version          Int       @default(1)
+  archivedAt       DateTime?
+  orders           Order[]
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([isActive, isPreviewFixture, minWeightGrams, maxWeightGrams])
+}
+
+model Coupon {
+  id                    String             @id @default(cuid()) @db.VarChar(30)
+  code                  String             @unique @db.VarChar(40)
+  description           String?            @db.VarChar(240)
+  discountType          CouponDiscountType
+  discountValue         Decimal            @db.Decimal(12, 2)
+  maxDiscountInr        Decimal?           @db.Decimal(12, 2)
+  minPurchaseInr        Decimal?           @db.Decimal(12, 2)
+  usageLimit            Int?
+  perCustomerUsageLimit Int?
+  usedCount             Int                @default(0)
+  isDraft               Boolean            @default(false)
+  isActive              Boolean            @default(false)
+  archivedAt            DateTime?
+  isPreviewFixture      Boolean            @default(false)
+  startsAt              DateTime?
+  endsAt                DateTime?
+  products              CouponProduct[]
+  categories            CouponCategory[]
+  redemptions           CouponRedemption[]
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  @@index([isActive, isPreviewFixture, startsAt, endsAt])
+  @@index([archivedAt, isDraft, isActive])
+}
+
+model CouponProduct {
+  couponId  String  @db.VarChar(30)
+  productId String  @db.VarChar(30)
+  coupon    Coupon  @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@id([couponId, productId])
+  @@index([productId])
+}
+
+model CouponCategory {
+  couponId   String   @db.VarChar(30)
+  categoryId String   @db.VarChar(30)
+  coupon     Coupon   @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@id([couponId, categoryId])
+  @@index([categoryId])
+}
+
+model Order {
+  id                            String                 @id @default(cuid()) @db.VarChar(30)
+  orderReference                String                 @unique @db.VarChar(32)
+  guestAccessTokenHash          String                 @unique @db.Char(64)
+  idempotencyKey                String?                @unique @db.Char(36)
+  source                        CheckoutSource
+  cartId                        String?                @db.VarChar(30)
+  directPurchaseIntentId        String?                @db.VarChar(30)
+  checkoutDraftId               String?                @db.VarChar(30)
+  isPreviewFixtureOrder         Boolean                @default(false)
+  customerName                  String                 @db.VarChar(120)
+  customerEmail                 String                 @db.VarChar(254)
+  customerMobile                String                 @db.VarChar(20)
+  gstInvoiceRequested           Boolean                @default(false)
+  businessLegalName             String?                @db.VarChar(160)
+  gstin                         String?                @db.VarChar(15)
+  termsAndPrivacyAcknowledgedAt DateTime
+  termsVersion                  String                 @db.VarChar(40)
+  privacyPolicyVersion          String                 @db.VarChar(40)
+  shippingPolicyVersion         String?                @db.VarChar(40)
+  returnRefundPolicyVersion     String?                @db.VarChar(40)
+  currency                      String                 @default("INR") @db.Char(3)
+  productSubtotalInr            Decimal                @db.Decimal(12, 2)
+  includedSaleSavingsInr        Decimal                @db.Decimal(12, 2)
+  couponCode                    String?                @db.VarChar(40)
+  couponDiscountInr             Decimal                @db.Decimal(12, 2)
+  discountedProductTotalInr     Decimal                @db.Decimal(12, 2)
+  productTaxableAmountInr       Decimal                @db.Decimal(12, 2)
+  productTaxAmountInr           Decimal                @db.Decimal(12, 2)
+  taxSupplyType                 TaxSupplyType
+  cgstAmountInr                 Decimal                @db.Decimal(12, 2)
+  sgstAmountInr                 Decimal                @db.Decimal(12, 2)
+  utgstAmountInr                Decimal                @db.Decimal(12, 2)
+  igstAmountInr                 Decimal                @db.Decimal(12, 2)
+  supplierStateCode             String?                @db.VarChar(10)
+  placeOfSupplyStateCode        String                 @db.VarChar(10)
+  totalShippingWeightGrams      Decimal                @db.Decimal(12, 2)
+  shippingSlabId                String?                @db.VarChar(30)
+  shippingSlab                  ShippingWeightSlab?    @relation(fields: [shippingSlabId], references: [id], onDelete: Restrict)
+  shippingSlabMinGrams          Int
+  shippingSlabMaxGrams          Int
+  shippingSlabVersion           Int
+  shippingChargeInr             Decimal                @db.Decimal(12, 2)
+  finalPayableAmountInr         Decimal                @db.Decimal(12, 2)
+  quoteRevision                 String                 @db.Char(64)
+  orderStatus                   OrderStatus            @default(PENDING_PAYMENT)
+  paymentStatus                 PaymentStatus          @default(PENDING)
+  reservationExpiresAt          DateTime
+  confirmedAt                   DateTime?
+  paidAt                        DateTime?
+  packedAt                      DateTime?
+  shippedAt                     DateTime?
+  deliveredAt                   DateTime?
+  cancelledAt                   DateTime?
+  expiredAt                     DateTime?
+  createdAt                     DateTime                 @default(now())
+  updatedAt                     DateTime                 @updatedAt
+  items                         OrderItem[]
+  addresses                     OrderAddress[]
+  addressCorrections            OrderAddressCorrection[]
+  statusHistory                 OrderStatusHistory[]
+  notes                         OrderNote[]
+  shipments                     OrderShipment[]
+  paymentAttempts               PaymentAttempt[]
+  reservations                  InventoryReservation[]
+  couponRedemption              CouponRedemption?
+  cancellationRequests          CancellationRequest[]
+  returnCases                   ReturnCase[]
+  refunds                       OrderRefund[]
+  notifications                 NotificationEvent[]
+  marketingConsent              MarketingConsentRecord?
+  taxInvoices                   TaxInvoice[]
+  creditNotes                   CreditNote[]
+
+  @@index([orderStatus, createdAt])
+  @@index([paymentStatus, reservationExpiresAt])
+  @@index([cartId])
+  @@index([directPurchaseIntentId])
+}
+
+model OrderAddress {
+  id            String           @id @default(cuid()) @db.VarChar(30)
+  orderId       String           @db.VarChar(30)
+  order         Order            @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  type          OrderAddressType
+  recipientName String           @db.VarChar(120)
+  country       String           @default("IN") @db.Char(2)
+  addressLine1  String           @db.VarChar(240)
+  locality      String?          @db.VarChar(160)
+  landmark      String?          @db.VarChar(160)
+  postalCode    String           @db.VarChar(10)
+  city          String           @db.VarChar(120)
+  stateCode     String           @db.VarChar(10)
+  stateName     String           @db.VarChar(80)
+  createdAt     DateTime         @default(now())
+
+  @@unique([orderId, type])
+}
+
+model OrderItem {
+  id                         String                @id @default(cuid()) @db.VarChar(30)
+  orderId                    String                @db.VarChar(30)
+  order                      Order                 @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  variantId                  String                @db.VarChar(30)
+  variant                    ProductVariant        @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  productName                String                @db.VarChar(200)
+  brandName                  String?               @db.VarChar(120)
+  productSlug                String                @db.VarChar(160)
+  sku                        String                @db.VarChar(100)
+  variationSummary           String?               @db.VarChar(240)
+  packageInformation         String?               @db.VarChar(240)
+  quantity                   Int
+  hsnCode                    String                @db.VarChar(8)
+  gstRate                    Decimal               @db.Decimal(5, 2)
+  unitRegularPriceInr        Decimal               @db.Decimal(12, 2)
+  unitEffectivePriceInr      Decimal               @db.Decimal(12, 2)
+  lineGrossAmountInr         Decimal               @db.Decimal(12, 2)
+  couponDiscountAllocatedInr Decimal               @db.Decimal(12, 2)
+  lineDiscountedGrossInr     Decimal               @db.Decimal(12, 2)
+  taxableAmountInr           Decimal               @db.Decimal(12, 2)
+  gstAmountInr               Decimal               @db.Decimal(12, 2)
+  cgstAmountInr              Decimal               @db.Decimal(12, 2)
+  sgstAmountInr              Decimal               @db.Decimal(12, 2)
+  utgstAmountInr             Decimal               @db.Decimal(12, 2)
+  igstAmountInr              Decimal               @db.Decimal(12, 2)
+  unitShippingWeightGrams    Decimal               @db.Decimal(10, 2)
+  lineShippingWeightGrams    Decimal               @db.Decimal(12, 2)
+  reservation                InventoryReservation?
+  returnCaseItems            ReturnCaseItem[]
+  refundItems                OrderRefundItem[]
+  taxInvoiceItems            TaxInvoiceItem[]
+  createdAt                  DateTime              @default(now())
+
+  @@index([orderId])
+  @@index([variantId])
+}
+
+model OrderStatusHistory {
+  id                    String         @id @default(cuid()) @db.VarChar(30)
+  orderId               String         @db.VarChar(30)
+  order                 Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  previousOrderStatus   OrderStatus?
+  orderStatus           OrderStatus
+  previousPaymentStatus PaymentStatus?
+  paymentStatus         PaymentStatus
+  actorType             String         @db.VarChar(30)
+  actorAdminId          String?        @db.VarChar(30)
+  actorEmail            String?        @db.VarChar(254)
+  customerFacing        Boolean        @default(false)
+  reason                String?        @db.VarChar(500)
+  createdAt             DateTime       @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model PaymentAttempt {
+  id               String         @id @default(cuid()) @db.VarChar(30)
+  orderId          String         @db.VarChar(30)
+  order            Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  gateway          PaymentGateway @default(RAZORPAY)
+  status           PaymentStatus  @default(PENDING)
+  amountInr        Decimal        @db.Decimal(12, 2)
+  currency         String         @default("INR") @db.Char(3)
+  idempotencyKey   String?        @unique @db.Char(36)
+  gatewayOrderId    String?          @unique @db.VarChar(100)
+  gatewayPaymentId  String?          @unique @db.VarChar(100)
+  integrationMode   IntegrationMode?
+  providerKeyIdHint String?          @db.VarChar(32)
+  failureReason     String?          @db.VarChar(500)
+  stockDeductedAt  DateTime?
+  refunds          OrderRefund[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([orderId, createdAt])
+}
+
+model InventoryReservation {
+  id          String                     @id @default(cuid()) @db.VarChar(30)
+  orderId     String                     @db.VarChar(30)
+  order       Order                      @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  orderItemId String                     @unique @db.VarChar(30)
+  orderItem   OrderItem                  @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  variantId   String                     @db.VarChar(30)
+  variant     ProductVariant             @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  quantity    Int
+  status      InventoryReservationStatus @default(ACTIVE)
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  releasedAt  DateTime?
+  createdAt   DateTime                   @default(now())
+  updatedAt   DateTime                   @updatedAt
+
+  @@index([variantId, status, expiresAt])
+  @@index([orderId, status])
+}
+
+model CouponRedemption {
+  id                       String                 @id @default(cuid()) @db.VarChar(30)
+  couponId                 String                 @db.VarChar(30)
+  coupon                   Coupon                 @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  orderId                  String                 @unique @db.VarChar(30)
+  order                    Order                  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  status                   CouponRedemptionStatus @default(APPLIED)
+  discountAmountInr        Decimal                @db.Decimal(12, 2)
+  customerEmailNormalized  String?                @db.VarChar(254)
+  customerMobileNormalized String?                @db.VarChar(16)
+  createdAt                DateTime               @default(now())
+  updatedAt                DateTime               @updatedAt
+
+  @@index([couponId, status])
+  @@index([couponId, status, customerEmailNormalized])
+  @@index([couponId, status, customerMobileNormalized])
+}
+
+model CancellationRequest {
+  id                String                    @id @default(cuid()) @db.VarChar(30)
+  orderId           String                    @db.VarChar(30)
+  order             Order                     @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  status            CancellationRequestStatus @default(PENDING_REVIEW)
+  scope             String                    @default("FULL_ORDER") @db.VarChar(40)
+  reason            String                    @db.VarChar(500)
+  policyVersion     String?                   @db.VarChar(40)
+  adminDecisionNote String?                   @db.VarChar(500)
+  reviewedByAdminId String?                   @db.VarChar(30)
+  reviewedByEmail   String?                   @db.VarChar(254)
+  refundId          String?                   @db.VarChar(30)
+  requestedAt       DateTime                  @default(now())
+  reviewedAt        DateTime?
+  updatedAt         DateTime                  @updatedAt
+  refunds           OrderRefund[]
+
+  @@index([orderId, status, requestedAt])
+  @@index([status, requestedAt])
+}
+
+model OrderAddressCorrection {
+  id                    String           @id @default(cuid()) @db.VarChar(30)
+  orderId               String           @db.VarChar(30)
+  order                 Order            @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  addressType           OrderAddressType
+  originalSnapshotJson  Json
+  correctedSnapshotJson Json
+  reason                String           @db.VarChar(500)
+  actorAdminId          String?          @db.VarChar(30)
+  actorEmail            String?          @db.VarChar(254)
+  createdAt             DateTime         @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model OrderShipment {
+  id                    String      @id @default(cuid()) @db.VarChar(30)
+  orderId               String      @db.VarChar(30)
+  order                 Order       @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  returnCaseId          String?     @db.VarChar(30)
+  returnCase            ReturnCase? @relation(fields: [returnCaseId], references: [id], onDelete: Restrict)
+  courierName           String      @db.VarChar(120)
+  trackingNumber        String?     @db.VarChar(120)
+  trackingUrl           String?     @db.VarChar(512)
+  dispatchDate          DateTime?
+  estimatedDeliveryDate DateTime?
+  deliveredAt           DateTime?
+  notes                 String?     @db.VarChar(500)
+  isManualEntry         Boolean     @default(true)
+  isReplacementShipment Boolean     @default(false)
+  recordedByAdminId     String?     @db.VarChar(30)
+  recordedByEmail       String?     @db.VarChar(254)
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  @@index([orderId, createdAt])
+  @@index([returnCaseId])
+}
+
+model OrderNote {
+  id           String   @id @default(cuid()) @db.VarChar(30)
+  orderId      String   @db.VarChar(30)
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  content      String   @db.Text
+  actorAdminId String?  @db.VarChar(30)
+  actorEmail   String?  @db.VarChar(254)
+  createdAt    DateTime @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model ReturnCase {
+  id                        String                @id @default(cuid()) @db.VarChar(30)
+  caseReference             String                @unique @db.VarChar(32)
+  orderId                   String                @db.VarChar(30)
+  order                     Order                 @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  issueCategory             ReturnIssueCategory
+  status                    ReturnCaseStatus      @default(RECEIVED)
+  resolutionType            ReturnResolutionType?
+  customerReason            String                @db.VarChar(1000)
+  customerResolutionSummary String?               @db.VarChar(1000)
+  internalNotes             String?               @db.Text
+  returnShippingPaidByRv    Boolean               @default(false)
+  policyVersion             String?               @db.VarChar(40)
+  assignedAdminId           String?               @db.VarChar(30)
+  assignedAdminEmail        String?               @db.VarChar(254)
+  decidedByAdminId          String?               @db.VarChar(30)
+  decidedByEmail            String?               @db.VarChar(254)
+  decidedAt                 DateTime?
+  resolvedAt                DateTime?
+  isPreviewFixture          Boolean               @default(false)
+  createdAt                 DateTime              @default(now())
+  updatedAt                 DateTime              @updatedAt
+  items                     ReturnCaseItem[]
+  events                    ReturnCaseEvent[]
+  evidence                  ReturnCaseEvidence[]
+  replacementShipments      OrderShipment[]
+  refunds                   OrderRefund[]
+  creditNotes               CreditNote[]
+
+  @@index([orderId, createdAt])
+  @@index([status, createdAt])
+  @@index([isPreviewFixture, status])
+}
+
+model ReturnCaseItem {
+  id                String                @id @default(cuid()) @db.VarChar(30)
+  returnCaseId      String                @db.VarChar(30)
+  returnCase        ReturnCase            @relation(fields: [returnCaseId], references: [id], onDelete: Cascade)
+  orderItemId       String                @db.VarChar(30)
+  orderItem         OrderItem             @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  quantity          Int
+  restockedQuantity Int                   @default(0)
+  disposition       ReturnItemDisposition @default(PENDING_INSPECTION)
+  notes             String?               @db.VarChar(500)
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+
+  @@unique([returnCaseId, orderItemId])
+  @@index([orderItemId])
+}
+
+model ReturnCaseEvent {
+  id           String            @id @default(cuid()) @db.VarChar(30)
+  returnCaseId String            @db.VarChar(30)
+  returnCase   ReturnCase        @relation(fields: [returnCaseId], references: [id], onDelete: Cascade)
+  fromStatus   ReturnCaseStatus?
+  toStatus     ReturnCaseStatus
+  note         String?           @db.VarChar(500)
+  actorAdminId String?           @db.VarChar(30)
+  actorEmail   String?           @db.VarChar(254)
+  createdAt    DateTime          @default(now())
+
+  @@index([returnCaseId, createdAt])
+}
+
+model ReturnCaseEvidence {
+  id                String     @id @default(cuid()) @db.VarChar(30)
+  returnCaseId      String     @db.VarChar(30)
+  returnCase        ReturnCase @relation(fields: [returnCaseId], references: [id], onDelete: Cascade)
+  storageKey        String     @unique @db.VarChar(500)
+  originalFilename  String     @db.VarChar(255)
+  mimeType          String     @db.VarChar(64)
+  sizeBytes         Int
+  uploadedByType    String     @db.VarChar(30)
+  uploadedByAdminId String?    @db.VarChar(30)
+  createdAt         DateTime   @default(now())
+
+  @@index([returnCaseId, createdAt])
+}
+
+model OrderRefund {
+  id                         String                     @id @default(cuid()) @db.VarChar(30)
+  refundReference            String                     @unique @db.VarChar(32)
+  orderId                    String                     @db.VarChar(30)
+  order                      Order                      @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  paymentAttemptId           String?                    @db.VarChar(30)
+  paymentAttempt             PaymentAttempt?            @relation(fields: [paymentAttemptId], references: [id], onDelete: Restrict)
+  cancellationRequestId      String?                    @db.VarChar(30)
+  cancellationRequest        CancellationRequest?       @relation(fields: [cancellationRequestId], references: [id], onDelete: Restrict)
+  returnCaseId               String?                    @db.VarChar(30)
+  returnCase                 ReturnCase?                @relation(fields: [returnCaseId], references: [id], onDelete: Restrict)
+  refundType                 RefundType
+  status                     RefundStatus               @default(REQUESTED)
+  requestedAmountInr         Decimal                    @db.Decimal(12, 2)
+  approvedAmountInr          Decimal?                   @db.Decimal(12, 2)
+  confirmedRefundedAmountInr Decimal?                   @db.Decimal(12, 2)
+  currency                   String                     @default("INR") @db.Char(3)
+  reason                     String                     @db.VarChar(500)
+  idempotencyKey             String?                    @unique @db.Char(36)
+  providerRefundReference    String?                    @unique @db.VarChar(100)
+  failureReason              String?                    @db.VarChar(500)
+  requestedAt                DateTime                   @default(now())
+  approvedAt                 DateTime?
+  initiatedAt                DateTime?
+  initiationDeadlineAt       DateTime?
+  completedAt                DateTime?
+  failedAt                   DateTime?
+  requestedByAdminId         String?                    @db.VarChar(30)
+  requestedByEmail           String?                    @db.VarChar(254)
+  approvedByAdminId          String?                    @db.VarChar(30)
+  approvedByEmail            String?                    @db.VarChar(254)
+  isPreviewFixture           Boolean                    @default(false)
+  createdAt                  DateTime                   @default(now())
+  updatedAt                  DateTime                   @updatedAt
+  items                      OrderRefundItem[]
+  history                    OrderRefundStatusHistory[]
+  creditNotes                CreditNote[]
+
+  @@index([orderId, status])
+  @@index([status, requestedAt])
+  @@index([completedAt])
+  @@index([isPreviewFixture, status])
+}
+
+model OrderRefundItem {
+  id                 String      @id @default(cuid()) @db.VarChar(30)
+  refundId           String      @db.VarChar(30)
+  refund             OrderRefund @relation(fields: [refundId], references: [id], onDelete: Cascade)
+  orderItemId        String      @db.VarChar(30)
+  orderItem          OrderItem   @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  quantity           Int
+  allocatedAmountInr Decimal     @db.Decimal(12, 2)
+
+  @@unique([refundId, orderItemId])
+  @@index([orderItemId])
+}
+
+model OrderRefundStatusHistory {
+  id           String        @id @default(cuid()) @db.VarChar(30)
+  refundId     String        @db.VarChar(30)
+  refund       OrderRefund   @relation(fields: [refundId], references: [id], onDelete: Cascade)
+  fromStatus   RefundStatus?
+  toStatus     RefundStatus
+  note         String?       @db.VarChar(500)
+  actorType    String        @db.VarChar(30)
+  actorAdminId String?       @db.VarChar(30)
+  actorEmail   String?       @db.VarChar(254)
+  providerRef  String?       @db.VarChar(100)
+  createdAt    DateTime      @default(now())
+
+  @@index([refundId, createdAt])
+}
+
+model NotificationEvent {
+  id                String                  @id @default(cuid()) @db.VarChar(30)
+  eventKey          String                  @unique @db.VarChar(120)
+  eventType         String                  @db.VarChar(80)
+  templateKey       String?                 @db.VarChar(80)
+  referenceCode     String?                 @db.VarChar(60)
+  orderId           String?                 @db.VarChar(30)
+  order             Order?                  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  targetEmail       String?                 @db.VarChar(254)
+  maskedRecipient   String?                 @db.VarChar(120)
+  targetMobile      String?                 @db.VarChar(24)
+  payloadJson       Json
+  status            NotificationEventStatus @default(PENDING)
+  attempts          Int                     @default(0)
+  maxAttempts       Int                     @default(5)
+  nextAttemptAt     DateTime?
+  leaseOwner        String?                 @db.VarChar(80)
+  leaseExpiresAt    DateTime?
+  sentAt            DateTime?
+  providerMessageId String?                 @db.VarChar(180)
+  isSensitive       Boolean                 @default(false)
+  lastError         String?                 @db.VarChar(500)
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+
+  @@index([orderId, createdAt])
+  @@index([status, nextAttemptAt, createdAt])
+  @@index([templateKey, createdAt])
+}
+
+// ───────── Phase 6A: Insights & Article Architecture ─────────
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum BusinessDivision {
+  INDUSTRIAL_FASTENERS_BEARINGS
+  EDUCATIONAL_TOYS
+  FMCG_HEALTH_ESSENTIALS
+}
+
+model ArticleCategory {
+  id               String    @id @default(cuid()) @db.VarChar(30)
+  name             String    @db.VarChar(120)
+  slug             String    @unique @db.VarChar(120)
+  description      String?   @db.Text
+  isActive         Boolean   @default(true)
+  isPreviewFixture Boolean   @default(false)
+  displayOrder     Int       @default(0)
+  seoTitle         String?   @db.VarChar(160)
+  seoDescription   String?   @db.VarChar(320)
+  articles         Article[]
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([isActive, isPreviewFixture, displayOrder])
+}
+
+model ArticleTag {
+  id               String                 @id @default(cuid()) @db.VarChar(30)
+  name             String                 @db.VarChar(80)
+  slug             String                 @unique @db.VarChar(80)
+  isPreviewFixture Boolean                @default(false)
+  assignments      ArticleTagAssignment[]
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+}
+
+model ArticleAuthor {
+  id                   String                @id @default(cuid()) @db.VarChar(30)
+  displayName          String                @db.VarChar(120)
+  slug                 String                @unique @db.VarChar(120)
+  designation          String?               @db.VarChar(120)
+  bio                  String?               @db.Text
+  avatarSource         CatalogueMediaSource?
+  avatarKey            String?               @db.VarChar(500)
+  avatarAlt            String?               @db.VarChar(250)
+  isCompanyAttribution Boolean               @default(false)
+  isActive             Boolean               @default(true)
+  isPreviewFixture     Boolean               @default(false)
+  articles             Article[]
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+}
+
+model ArticleMedia {
+  id               String               @id @default(cuid()) @db.VarChar(30)
+  source           CatalogueMediaSource
+  storageKey       String               @db.VarChar(500)
+  alt              String               @db.VarChar(250)
+  caption          String?              @db.VarChar(300)
+  width            Int?
+  height           Int?
+  isPreviewFixture Boolean              @default(false)
+  featuredArticles Article[]            @relation("ArticleFeaturedMedia")
+  ogArticles       Article[]            @relation("ArticleOgMedia")
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+}
+
+model Article {
+  id                   String                      @id @default(cuid()) @db.VarChar(30)
+  sourceKey            String?                     @unique @db.VarChar(160)
+  legacyUrl            String?                     @db.VarChar(500)
+  title                String                      @db.VarChar(220)
+  slug                 String                      @unique @db.VarChar(190)
+  excerpt              String                      @db.Text
+  contentHtml          String                      @db.LongText
+  status               ArticleStatus               @default(DRAFT)
+  publishedAt          DateTime?
+  scheduledAt          DateTime?
+  isFeatured           Boolean                     @default(false)
+  showOnHomepage       Boolean                     @default(false)
+  homepagePriority     Int                         @default(0)
+  isPreviewFixture     Boolean                     @default(false)
+  businessDivision     BusinessDivision?
+  categoryId           String                      @db.VarChar(30)
+  category             ArticleCategory             @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  authorId             String?                     @db.VarChar(30)
+  author               ArticleAuthor?              @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  featuredMediaId      String?                     @db.VarChar(30)
+  featuredMedia        ArticleMedia?               @relation("ArticleFeaturedMedia", fields: [featuredMediaId], references: [id], onDelete: Restrict)
+  featuredImageAlt     String?                     @db.VarChar(250)
+  featuredImageCaption String?                     @db.VarChar(300)
+  seoTitle             String?                     @db.VarChar(160)
+  seoDescription       String?                     @db.VarChar(320)
+  canonicalUrl         String?                     @db.VarChar(500)
+  ogTitle              String?                     @db.VarChar(160)
+  ogDescription        String?                     @db.VarChar(320)
+  ogMediaId            String?                     @db.VarChar(30)
+  ogMedia              ArticleMedia?               @relation("ArticleOgMedia", fields: [ogMediaId], references: [id], onDelete: Restrict)
+  noIndex              Boolean                     @default(false)
+  publishedVersion     Int                         @default(0)
+  tags                 ArticleTagAssignment[]
+  relatedProducts      ArticleProductAssociation[]
+  revisions            ArticleRevision[]
+  slugHistory          ArticleSlugHistory[]
+  createdAt            DateTime                    @default(now())
+  updatedAt            DateTime                    @updatedAt
+
+  @@index([status, scheduledAt, publishedAt])
+  @@index([isFeatured, status, publishedAt])
+  @@index([showOnHomepage, status, homepagePriority, publishedAt])
+  @@index([categoryId, status, publishedAt])
+  @@index([businessDivision, status, publishedAt])
+  @@index([isPreviewFixture, status])
+}
+
+model ArticleTagAssignment {
+  articleId String     @db.VarChar(30)
+  tagId     String     @db.VarChar(30)
+  article   Article    @relation(fields: [articleId], references: [id], onDelete: Restrict)
+  tag       ArticleTag @relation(fields: [tagId], references: [id], onDelete: Restrict)
+
+  @@id([articleId, tagId])
+  @@index([tagId])
+}
+
+model ArticleProductAssociation {
+  articleId String  @db.VarChar(30)
+  productId String  @db.VarChar(30)
+  position  Int     @default(0)
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Restrict)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@id([articleId, productId])
+  @@index([productId])
+}
+
+model ArticleRevision {
+  id              String   @id @default(cuid()) @db.VarChar(30)
+  articleId       String   @db.VarChar(30)
+  article         Article  @relation(fields: [articleId], references: [id], onDelete: Restrict)
+  version         Int
+  isDraftRevision Boolean  @default(true)
+  title           String   @db.VarChar(220)
+  slug            String   @db.VarChar(190)
+  excerpt         String   @db.Text
+  contentHtml     String   @db.LongText
+  seoTitle        String?  @db.VarChar(160)
+  seoDescription  String?  @db.VarChar(320)
+  editorNote      String?  @db.VarChar(240)
+  createdAt       DateTime @default(now())
+
+  @@unique([articleId, version])
+  @@index([articleId, isDraftRevision, version])
+}
+
+model ArticleSlugHistory {
+  id        String   @id @default(cuid()) @db.VarChar(30)
+  articleId String   @db.VarChar(30)
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Restrict)
+  oldSlug   String   @unique @db.VarChar(190)
+  createdAt DateTime @default(now())
+
+  @@index([articleId])
+}
+
+enum PolicyType {
+  PRIVACY_POLICY
+  TERMS_AND_CONDITIONS
+  SHIPPING_POLICY
+  RETURN_REFUND_POLICY
+}
+
+enum PolicyVersionStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum PolicyAuditAction {
+  CREATED
+  DRAFT_UPDATED
+  PUBLISHED
+  ARCHIVED
+  RESTORED_AS_DRAFT
+}
+
+enum MarketingConsentSource {
+  CHECKOUT
+  ENQUIRY
+  MANUAL
+}
+
+model WebsitePolicy {
+  id                        String                  @id @default(cuid()) @db.VarChar(30)
+  policyType                PolicyType              @unique
+  slug                      String                  @unique @db.VarChar(80)
+  currentPublishedVersionId String?                 @unique @db.VarChar(30)
+  versions                  WebsitePolicyVersion[]
+  auditLogs                 WebsitePolicyAuditLog[]
+  createdAt                 DateTime                @default(now())
+  updatedAt                 DateTime                @updatedAt
+}
+
+model WebsitePolicyVersion {
+  id                  String                  @id @default(cuid()) @db.VarChar(30)
+  policyId            String                  @db.VarChar(30)
+  policy              WebsitePolicy           @relation(fields: [policyId], references: [id], onDelete: Restrict)
+  versionNumber       Int
+  versionCode         String                  @db.VarChar(40)
+  status              PolicyVersionStatus     @default(DRAFT)
+  title               String                  @db.VarChar(200)
+  summary             String                  @db.VarChar(500)
+  contentHtml         String                  @db.LongText
+  changeSummary       String?                 @db.VarChar(500)
+  seoTitle            String?                 @db.VarChar(160)
+  seoDescription      String?                 @db.VarChar(320)
+  isCompleteLegalText Boolean                 @default(false)
+  ownerEdited         Boolean                 @default(false)
+  effectiveAt         DateTime?
+  publishedAt         DateTime?
+  publishedByLabel    String?                 @db.VarChar(120)
+  auditLogs           WebsitePolicyAuditLog[]
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
+
+  @@unique([policyId, versionNumber])
+  @@index([policyId, status, effectiveAt])
+}
+
+model WebsitePolicyAuditLog {
+  id         String               @id @default(cuid()) @db.VarChar(30)
+  policyId   String               @db.VarChar(30)
+  policy     WebsitePolicy        @relation(fields: [policyId], references: [id], onDelete: Restrict)
+  versionId  String               @db.VarChar(30)
+  version    WebsitePolicyVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  action     PolicyAuditAction
+  actorLabel String?              @db.VarChar(120)
+  note       String?              @db.VarChar(500)
+  createdAt  DateTime             @default(now())
+
+  @@index([policyId, createdAt])
+  @@index([versionId])
+}
+
+model MarketingConsentRecord {
+  id              String                 @id @default(cuid()) @db.VarChar(30)
+  email           String                 @db.VarChar(254)
+  fullName        String?                @db.VarChar(120)
+  consented       Boolean
+  source          MarketingConsentSource
+  wordingVersion  String                 @db.VarChar(40)
+  wordingText     String                 @db.VarChar(500)
+  orderId         String?                @unique @db.VarChar(30)
+  order           Order?                 @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  checkoutDraftId String?                @db.VarChar(30)
+  consentedAt     DateTime?
+  withdrawnAt     DateTime?
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+
+  @@index([email, createdAt])
+}
+
+enum AdminAccountStatus {
+  PENDING_ACTIVATION
+  ACTIVE
+  SUSPENDED
+  LOCKED
+  DEACTIVATED
+}
+
+enum AdminChallengePurpose {
+  MFA_ENROLMENT
+  MFA_VERIFICATION
+}
+
+enum AdminTokenPurpose {
+  ACCOUNT_ACTIVATION
+  PASSWORD_RESET
+}
+
+enum AdminAuditOutcome {
+  SUCCESS
+  FAILURE
+  DENIED
+}
+
+model AdminUser {
+  id                  String                 @id @default(cuid()) @db.VarChar(30)
+  email               String                 @unique @db.VarChar(254)
+  fullName            String                 @db.VarChar(120)
+  status              AdminAccountStatus     @default(PENDING_ACTIVATION)
+  emailVerifiedAt     DateTime?
+  passwordHash        String?                @db.VarChar(255)
+  mfaEnabled          Boolean                @default(false)
+  mfaEnrolledAt       DateTime?
+  failedLoginAttempts Int                    @default(0)
+  lockedUntil         DateTime?
+  lastLoginAt         DateTime?
+  passwordChangedAt   DateTime?
+  isPreviewFixture    Boolean                @default(false)
+  roles               AdminUserRole[]
+  sessions            AdminSession[]
+  authChallenges      AdminAuthChallenge[]
+  mfaCredential       AdminMfaCredential?
+  recoveryCodes       AdminMfaRecoveryCode[]
+  actionTokens        AdminActionToken[]
+  auditLogs           AdminAuditLog[]
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+
+  @@index([status, isPreviewFixture])
+}
+
+model AdminRole {
+  id          String                @id @default(cuid()) @db.VarChar(30)
+  key         String                @unique @db.VarChar(60)
+  name        String                @db.VarChar(120)
+  description String?               @db.VarChar(300)
+  isSystem    Boolean               @default(true)
+  permissions AdminRolePermission[]
+  users       AdminUserRole[]
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+}
+
+model AdminPermission {
+  id          String                @id @default(cuid()) @db.VarChar(30)
+  key         String                @unique @db.VarChar(80)
+  module      String                @db.VarChar(40)
+  action      String                @db.VarChar(40)
+  description String                @db.VarChar(240)
+  roles       AdminRolePermission[]
+  createdAt   DateTime              @default(now())
+
+  @@index([module])
+}
+
+model AdminRolePermission {
+  roleId       String          @db.VarChar(30)
+  permissionId String          @db.VarChar(30)
+  role         AdminRole       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   AdminPermission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+  assignedAt   DateTime        @default(now())
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+model AdminUserRole {
+  adminUserId  String    @db.VarChar(30)
+  roleId       String    @db.VarChar(30)
+  adminUser    AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  role         AdminRole @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  assignedAt   DateTime  @default(now())
+  assignedById String?   @db.VarChar(30)
+
+  @@id([adminUserId, roleId])
+  @@index([roleId])
+}
+
+model AdminMfaCredential {
+  id                String    @id @default(cuid()) @db.VarChar(30)
+  adminUserId       String    @unique @db.VarChar(30)
+  adminUser         AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  encryptedSecret   String    @db.VarChar(512)
+  encryptionIv      String    @db.VarChar(64)
+  encryptionTag     String    @db.VarChar(64)
+  keyVersion        Int       @default(1)
+  verifiedAt        DateTime?
+  lastUsedTotpStep  BigInt?
+  failedMfaAttempts Int       @default(0)
+  mfaLockedUntil    DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model AdminMfaRecoveryCode {
+  id          String    @id @default(cuid()) @db.VarChar(30)
+  adminUserId String    @db.VarChar(30)
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  codeHash    String    @db.Char(64)
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([adminUserId, codeHash])
+  @@index([adminUserId, usedAt])
+}
+
+model AdminAuthChallenge {
+  id          String                @id @default(cuid()) @db.VarChar(30)
+  adminUserId String                @db.VarChar(30)
+  adminUser   AdminUser             @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  tokenHash   String                @unique @db.Char(64)
+  purpose     AdminChallengePurpose
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  createdAt   DateTime              @default(now())
+
+  @@index([adminUserId, expiresAt])
+}
+
+model AdminSession {
+  id               String    @id @default(cuid()) @db.VarChar(30)
+  adminUserId      String    @db.VarChar(30)
+  adminUser        AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  tokenHash        String    @unique @db.Char(64)
+  expiresAt        DateTime
+  idleExpiresAt    DateTime
+  revokedAt        DateTime?
+  revocationReason String?   @db.VarChar(120)
+  userAgentSummary String?   @db.VarChar(200)
+  createdAt        DateTime  @default(now())
+  lastActivityAt   DateTime  @default(now())
+
+  @@index([adminUserId, revokedAt, expiresAt])
+}
+
+model AdminActionToken {
+  id          String            @id @default(cuid()) @db.VarChar(30)
+  adminUserId String            @db.VarChar(30)
+  adminUser   AdminUser         @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  purpose     AdminTokenPurpose
+  tokenHash   String            @unique @db.Char(64)
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  createdAt   DateTime          @default(now())
+
+  @@index([adminUserId, purpose, expiresAt])
+}
+
+model AdminAuditLog {
+  id            String            @id @default(cuid()) @db.VarChar(30)
+  adminUserId   String?           @db.VarChar(30)
+  adminUser     AdminUser?        @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+  actorEmail    String?           @db.VarChar(254)
+  eventType     String            @db.VarChar(80)
+  targetType    String?           @db.VarChar(60)
+  targetRef     String?           @db.VarChar(120)
+  outcome       AdminAuditOutcome
+  correlationId String?           @db.VarChar(64)
+  metadataJson  Json?
+  createdAt     DateTime          @default(now())
+
+  @@index([eventType, createdAt])
+  @@index([adminUserId, createdAt])
+}
+
+model ProductSlugHistory {
+  id        String   @id @default(cuid()) @db.VarChar(30)
+  productId String   @db.VarChar(30)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  oldSlug   String   @unique @db.VarChar(160)
+  createdAt DateTime @default(now())
+
+  @@index([productId, createdAt])
+}
+
+model CatalogueAttribute {
+  id           String                    @id @default(cuid()) @db.VarChar(30)
+  name         String                    @db.VarChar(100)
+  slug         String                    @unique @db.VarChar(100)
+  isActive     Boolean                   @default(true)
+  displayOrder Int                       @default(0)
+  values       CatalogueAttributeValue[]
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+
+  @@index([isActive, displayOrder])
+}
+
+model CatalogueAttributeValue {
+  id          String             @id @default(cuid()) @db.VarChar(30)
+  attributeId String             @db.VarChar(30)
+  attribute   CatalogueAttribute @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  label       String             @db.VarChar(120)
+  slug        String             @db.VarChar(100)
+  position    Int                @default(0)
+  isActive    Boolean            @default(true)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  @@unique([attributeId, slug])
+  @@index([attributeId, isActive, position])
+}
+
+enum MediaAssetScope {
+  CATALOGUE
+  WEBSITE
+}
+
+model ProductMediaAsset {
+  id                String               @id @default(cuid()) @db.VarChar(30)
+  source            CatalogueMediaSource
+  scope             MediaAssetScope      @default(CATALOGUE)
+  storageKey        String               @unique @db.VarChar(500)
+  sha256            String               @unique @db.Char(64)
+  originalFilename  String               @db.VarChar(255)
+  mimeType          String               @db.VarChar(64)
+  sizeBytes         Int
+  width             Int?
+  height            Int?
+  alt               String               @db.VarChar(250)
+  caption           String?              @db.VarChar(250)
+  uploadedByAdminId String?              @db.VarChar(30)
+  isArchived        Boolean              @default(false)
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  @@index([isArchived, createdAt])
+  @@index([scope, isArchived])
+}
+
+model AdminPreviewSnapshot {
+  id               String    @id @default(cuid()) @db.VarChar(30)
+  tokenHash        String    @unique @db.Char(64)
+  entityType       String    @db.VarChar(40)
+  entityId         String?   @db.VarChar(30)
+  payloadJson      String    @db.LongText
+  createdByAdminId String    @db.VarChar(30)
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@index([expiresAt])
+  @@index([entityType, entityId])
+  @@index([entityType, entityId, expiresAt])
+}
+
+// ───────── Phase 9B: Customers, Invoices, Credit Notes & Business Calendar ─────────
+
+enum InvoiceDocumentType {
+  TAX_INVOICE
+  CREDIT_NOTE
+}
+
+enum InvoiceDocumentStatus {
+  DRAFT
+  ISSUED
+  CANCELLED
+}
+
+enum CreditNoteKind {
+  GST_CREDIT_NOTE
+  COMMERCIAL_ADJUSTMENT
+}
+
+enum CreditNoteStatus {
+  DRAFT
+  ISSUED
+  CANCELLED
+}
+
+enum BusinessRegistrationCategory {
+  UNSPECIFIED
+  REGULAR
+  COMPOSITION
+  UNREGISTERED
+}
+
+model BusinessCalendarSettings {
+  id                           String   @id @default("default") @db.VarChar(30)
+  timezone                     String   @default("Asia/Kolkata") @db.VarChar(60)
+  workdaysMask                 Int      @default(31)
+  dispatchMinBusinessDays      Int      @default(1)
+  dispatchMaxBusinessDays      Int      @default(2)
+  refundInitiationBusinessDays Int      @default(5)
+  updatedByAdminId             String?  @db.VarChar(30)
+  updatedByEmail               String?  @db.VarChar(254)
+  createdAt                    DateTime @default(now())
+  updatedAt                    DateTime @updatedAt
+}
+
+model BusinessHoliday {
+  id               String   @id @default(cuid()) @db.VarChar(30)
+  holidayDate      String   @unique @db.Char(10)
+  name             String   @db.VarChar(120)
+  isActive         Boolean  @default(true)
+  notes            String?  @db.VarChar(300)
+  createdByAdminId String?  @db.VarChar(30)
+  createdByEmail   String?  @db.VarChar(254)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([isActive, holidayDate])
+}
+
+model SupplierInvoiceSettings {
+  id                     String                       @id @default("default") @db.VarChar(30)
+  legalBusinessName      String?                      @db.VarChar(200)
+  tradingName            String?                      @db.VarChar(200)
+  registeredAddressLine1 String?                      @db.VarChar(300)
+  registeredAddressLine2 String?                      @db.VarChar(300)
+  city                   String?                      @db.VarChar(120)
+  stateCode              String?                      @db.Char(2)
+  stateName              String?                      @db.VarChar(80)
+  postalCode             String?                      @db.VarChar(12)
+  gstin                  String?                      @db.Char(15)
+  pan                    String?                      @db.Char(10)
+  registrationCategory   BusinessRegistrationCategory @default(UNSPECIFIED)
+  contactEmail           String?                      @db.VarChar(254)
+  contactPhone           String?                      @db.VarChar(30)
+  websiteUrl             String?                      @db.VarChar(200)
+  invoiceSeriesPrefix    String                       @default("RVB/I") @db.VarChar(6)
+  creditNoteSeriesPrefix String                       @default("RVB/C") @db.VarChar(6)
+  eInvoicingApplicable   Boolean                      @default(false)
+  hsnMinDigits           Int                          @default(4)
+  footerNote             String?                      @db.VarChar(500)
+  issuanceEnabled        Boolean                      @default(false)
+  verifiedByOwnerAt      DateTime?
+  logoPath               String?                      @db.VarChar(255)
+  updatedByAdminId       String?                      @db.VarChar(30)
+  updatedByEmail         String?                      @db.VarChar(254)
+  createdAt              DateTime                     @default(now())
+  updatedAt              DateTime                     @updatedAt
+}
+
+model DocumentSequence {
+  id               String              @id @default(cuid()) @db.VarChar(30)
+  documentType     InvoiceDocumentType
+  financialYear    String              @db.VarChar(7)
+  seriesPrefix     String              @db.VarChar(10)
+  isPreviewFixture Boolean             @default(false)
+  lastSequence     Int                 @default(0)
+  updatedAt        DateTime            @updatedAt
+
+  @@unique([documentType, financialYear, seriesPrefix, isPreviewFixture])
+}
+
+model TaxInvoice {
+  id                       String                   @id @default(cuid()) @db.VarChar(30)
+  documentNumber           String                   @unique @db.VarChar(16)
+  financialYear            String                   @db.VarChar(7)
+  seriesPrefix             String                   @db.VarChar(10)
+  sequenceNumber           Int
+  orderId                  String                   @db.VarChar(30)
+  order                    Order                    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  status                   InvoiceDocumentStatus    @default(ISSUED)
+  isPreviewFixture         Boolean                  @default(false)
+  issueDate                DateTime
+  currency                 String                   @default("INR") @db.Char(3)
+  placeOfSupplyStateCode   String                   @db.Char(2)
+  placeOfSupplyStateName   String                   @db.VarChar(80)
+  taxSupplyType            TaxSupplyType
+  supplierSnapshotJson     Json
+  recipientSnapshotJson    Json
+  billingAddressJson       Json
+  deliveryAddressJson      Json
+  productSubtotalInr       Decimal                  @db.Decimal(12, 2)
+  couponDiscountInr        Decimal                  @db.Decimal(12, 2)
+  productTaxableAmountInr  Decimal                  @db.Decimal(12, 2)
+  cgstAmountInr            Decimal                  @db.Decimal(12, 2)
+  sgstAmountInr            Decimal                  @db.Decimal(12, 2)
+  utgstAmountInr           Decimal                  @db.Decimal(12, 2)
+  igstAmountInr            Decimal                  @db.Decimal(12, 2)
+  productTaxAmountInr      Decimal                  @db.Decimal(12, 2)
+  shippingChargeInr        Decimal                  @db.Decimal(12, 2)
+  invoiceTotalInr          Decimal                  @db.Decimal(12, 2)
+  shippingTaxTreatmentNote String                   @db.VarChar(300)
+  issuedByAdminId          String?                  @db.VarChar(30)
+  issuedByEmail            String?                  @db.VarChar(254)
+  idempotencyKey           String?                  @unique @db.Char(36)
+  notes                    String?                  @db.VarChar(500)
+  createdAt                DateTime                 @default(now())
+  updatedAt                DateTime                 @updatedAt
+  items                    TaxInvoiceItem[]
+  creditNotes              CreditNote[]
+  history                  InvoiceDocumentHistory[]
+
+  @@index([orderId, status])
+  @@index([financialYear, issueDate])
+  @@index([isPreviewFixture, status, issueDate])
+}
+
+model TaxInvoiceItem {
+  id                   String           @id @default(cuid()) @db.VarChar(30)
+  invoiceId            String           @db.VarChar(30)
+  invoice              TaxInvoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  orderItemId          String           @db.VarChar(30)
+  orderItem            OrderItem        @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  productName          String           @db.VarChar(200)
+  sku                  String           @db.VarChar(100)
+  hsnCode              String           @db.VarChar(12)
+  unitLabel            String           @default("NOS") @db.VarChar(20)
+  quantity             Int
+  unitPriceInr         Decimal          @db.Decimal(12, 2)
+  discountAllocatedInr Decimal          @db.Decimal(12, 2)
+  taxableAmountInr     Decimal          @db.Decimal(12, 2)
+  gstRate              Decimal          @db.Decimal(5, 2)
+  cgstAmountInr        Decimal          @db.Decimal(12, 2)
+  sgstAmountInr        Decimal          @db.Decimal(12, 2)
+  utgstAmountInr       Decimal          @db.Decimal(12, 2)
+  igstAmountInr        Decimal          @db.Decimal(12, 2)
+  gstAmountInr         Decimal          @db.Decimal(12, 2)
+  lineTotalInr         Decimal          @db.Decimal(12, 2)
+  creditNoteItems      CreditNoteItem[]
+
+  @@unique([invoiceId, orderItemId])
+  @@index([orderItemId])
+}
+
+model CreditNote {
+  id                     String                   @id @default(cuid()) @db.VarChar(30)
+  documentNumber         String                   @unique @db.VarChar(16)
+  financialYear          String                   @db.VarChar(7)
+  seriesPrefix           String                   @db.VarChar(10)
+  sequenceNumber         Int
+  invoiceId              String                   @db.VarChar(30)
+  invoice                TaxInvoice               @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  orderId                String                   @db.VarChar(30)
+  order                  Order                    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  returnCaseId           String?                  @db.VarChar(30)
+  returnCase             ReturnCase?              @relation(fields: [returnCaseId], references: [id], onDelete: Restrict)
+  refundId               String?                  @db.VarChar(30)
+  refund                 OrderRefund?             @relation(fields: [refundId], references: [id], onDelete: Restrict)
+  kind                   CreditNoteKind           @default(GST_CREDIT_NOTE)
+  status                 CreditNoteStatus         @default(ISSUED)
+  isPreviewFixture       Boolean                  @default(false)
+  issueDate              DateTime
+  originalInvoiceDate    DateTime
+  statutoryDeadlineDate  DateTime?
+  taxReductionEligible   Boolean                  @default(true)
+  reason                 String                   @db.VarChar(500)
+  currency               String                   @default("INR") @db.Char(3)
+  taxableAdjustmentInr   Decimal                  @db.Decimal(12, 2)
+  cgstAdjustmentInr      Decimal                  @db.Decimal(12, 2)
+  sgstAdjustmentInr      Decimal                  @db.Decimal(12, 2)
+  utgstAdjustmentInr     Decimal                  @db.Decimal(12, 2)
+  igstAdjustmentInr      Decimal                  @db.Decimal(12, 2)
+  totalTaxAdjustmentInr  Decimal                  @db.Decimal(12, 2)
+  creditNoteTotalInr     Decimal                  @db.Decimal(12, 2)
+  issuedByAdminId        String?                  @db.VarChar(30)
+  issuedByEmail          String?                  @db.VarChar(254)
+  idempotencyKey         String?                  @unique @db.Char(36)
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
+  items                  CreditNoteItem[]
+  history                InvoiceDocumentHistory[]
+
+  @@index([invoiceId, status])
+  @@index([orderId, status])
+  @@index([financialYear, issueDate])
+  @@index([isPreviewFixture, status])
+}
+
+model CreditNoteItem {
+  id                     String         @id @default(cuid()) @db.VarChar(30)
+  creditNoteId           String         @db.VarChar(30)
+  creditNote             CreditNote     @relation(fields: [creditNoteId], references: [id], onDelete: Cascade)
+  invoiceItemId          String         @db.VarChar(30)
+  invoiceItem            TaxInvoiceItem @relation(fields: [invoiceItemId], references: [id], onDelete: Restrict)
+  quantity               Int
+  taxableAdjustmentInr   Decimal        @db.Decimal(12, 2)
+  cgstAdjustmentInr      Decimal        @db.Decimal(12, 2)
+  sgstAdjustmentInr      Decimal        @db.Decimal(12, 2)
+  utgstAdjustmentInr     Decimal        @db.Decimal(12, 2)
+  igstAdjustmentInr      Decimal        @db.Decimal(12, 2)
+  gstAdjustmentInr       Decimal        @db.Decimal(12, 2)
+  lineTotalAdjustmentInr Decimal        @db.Decimal(12, 2)
+
+  @@unique([creditNoteId, invoiceItemId])
+  @@index([invoiceItemId])
+}
+
+model InvoiceDocumentHistory {
+  id           String      @id @default(cuid()) @db.VarChar(30)
+  invoiceId    String?     @db.VarChar(30)
+  invoice      TaxInvoice? @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  creditNoteId String?     @db.VarChar(30)
+  creditNote   CreditNote? @relation(fields: [creditNoteId], references: [id], onDelete: Cascade)
+  action       String      @db.VarChar(60)
+  note         String?     @db.VarChar(500)
+  actorAdminId String?     @db.VarChar(30)
+  actorEmail   String?     @db.VarChar(254)
+  createdAt    DateTime    @default(now())
+
+  @@index([invoiceId, createdAt])
+  @@index([creditNoteId, createdAt])
+}
+
+model CustomerProfileNote {
+  id                  String   @id @default(cuid()) @db.VarChar(30)
+  identityKey         String   @unique @db.VarChar(254)
+  displayNameOverride String?  @db.VarChar(120)
+  phoneOverride       String?  @db.VarChar(24)
+  internalNote        String?  @db.VarChar(1000)
+  updatedByAdminId    String?  @db.VarChar(30)
+  updatedByEmail      String?  @db.VarChar(254)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+// ───────── Phase 10A Supplementary: Centralised Admin Integrations ─────────
+
+enum IntegrationProvider {
+  RAZORPAY
+  SMTP
+  CLOUDFLARE_TURNSTILE
+  GOOGLE_ANALYTICS
+}
+
+enum IntegrationMode {
+  TEST
+  LIVE
+}
+
+model ServiceIntegration {
+  id                      String              @id @default(cuid()) @db.VarChar(30)
+  provider                IntegrationProvider @unique
+  isEnabled               Boolean             @default(false)
+  mode                    IntegrationMode     @default(TEST)
+  configJson              Json?
+  lastVerifiedAt          DateTime?
+  lastVerificationStatus  String?             @db.VarChar(30)
+  lastVerificationMessage String?             @db.VarChar(400)
+  updatedByAdminId        String?             @db.VarChar(30)
+  updatedByEmail          String?             @db.VarChar(254)
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+  secrets                 IntegrationSecret[]
+}
+
+model IntegrationSecret {
+  id               String             @id @default(cuid()) @db.VarChar(30)
+  integrationId    String             @db.VarChar(30)
+  integration      ServiceIntegration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+  environment      IntegrationMode
+  secretKey        String             @db.VarChar(60)
+  ciphertext       String             @db.Text
+  iv               String             @db.VarChar(64)
+  authTag          String             @db.VarChar(64)
+  keyVersion       Int                @default(1)
+  maskedHint       String?            @db.VarChar(32)
+  rotatedAt        DateTime           @default(now())
+  updatedByAdminId String?            @db.VarChar(30)
+  updatedByEmail   String?            @db.VarChar(254)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@unique([integrationId, environment, secretKey])
+  @@index([integrationId, environment])
+}
+
+// ───────── Phase 10A: Razorpay Webhook Event Ledger ─────────
+
+enum WebhookProcessingStatus {
+  RECEIVED
+  PROCESSED
+  IGNORED
+  FAILED
+  EXCEPTION
+}
+
+model PaymentWebhookEvent {
+  id                String                  @id @default(cuid()) @db.VarChar(30)
+  provider          IntegrationProvider     @default(RAZORPAY)
+  mode              IntegrationMode
+  eventId           String                  @db.VarChar(120)
+  eventType         String                  @db.VarChar(80)
+  signatureVerified Boolean                 @default(false)
+  processingStatus  WebhookProcessingStatus @default(RECEIVED)
+  payloadHash       String                  @db.Char(64)
+  orderReference    String?                 @db.VarChar(32)
+  gatewayOrderId    String?                 @db.VarChar(100)
+  gatewayPaymentId  String?                 @db.VarChar(100)
+  gatewayRefundId   String?                 @db.VarChar(100)
+  outcomeCode       String?                 @db.VarChar(80)
+  errorMessage      String?                 @db.VarChar(400)
+  receivedAt        DateTime                @default(now())
+  processedAt       DateTime?
+
+  @@unique([provider, eventId])
+  @@index([mode, receivedAt])
+  @@index([orderReference])
+  @@index([gatewayOrderId])
+}
+
+// ───────── Phase 10B: Couriers, Tracking Security, Templates, Rate Limits & Jobs ─────────
+
+enum EmailTemplateCategory {
+  CUSTOMER
+  ADMIN
+}
+
+enum ScheduledJobStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+  SKIPPED_LOCKED
+}
+
+model CourierPartner {
+  id                  String   @id @default(cuid()) @db.VarChar(30)
+  name                String   @unique @db.VarChar(120)
+  trackingUrlTemplate String?  @db.VarChar(512)
+  websiteUrl          String?  @db.VarChar(512)
+  supportPhone        String?  @db.VarChar(40)
+  isActive            Boolean  @default(true)
+  displayOrder        Int      @default(0)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([isActive, displayOrder])
+}
+
+model OrderTrackingOtpChallenge {
+  id              String    @id @default(cuid()) @db.VarChar(30)
+  orderId         String    @db.VarChar(30)
+  orderReference  String    @db.VarChar(32)
+  emailNormalized String    @db.VarChar(254)
+  otpHash         String    @db.Char(64)
+  attempts        Int       @default(0)
+  maxAttempts     Int       @default(5)
+  expiresAt       DateTime
+  consumedAt      DateTime?
+  invalidatedAt   DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@index([orderId, emailNormalized, createdAt])
+  @@index([expiresAt])
+}
+
+model OrderTrackingAccessLink {
+  id              String    @id @default(cuid()) @db.VarChar(30)
+  orderId         String    @db.VarChar(30)
+  orderReference  String    @db.VarChar(32)
+  tokenHash       String    @unique @db.Char(64)
+  expiresAt       DateTime
+  revokedAt       DateTime?
+  lastExchangedAt DateTime?
+  exchangeCount   Int       @default(0)
+  createdAt       DateTime  @default(now())
+
+  @@index([orderId, expiresAt])
+  @@index([expiresAt])
+}
+
+model EmailTemplate {
+  id               String                 @id @default(cuid()) @db.VarChar(30)
+  key              String                 @unique @db.VarChar(80)
+  category         EmailTemplateCategory
+  name             String                 @db.VarChar(120)
+  subject          String                 @db.VarChar(240)
+  bodyHtml         String                 @db.MediumText
+  isEssential      Boolean                @default(false)
+  isEnabled        Boolean                @default(true)
+  version          Int                    @default(1)
+  updatedByAdminId String?                @db.VarChar(30)
+  updatedByEmail   String?                @db.VarChar(254)
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+  versions         EmailTemplateVersion[]
+}
+
+model EmailTemplateVersion {
+  id               String        @id @default(cuid()) @db.VarChar(30)
+  templateId       String        @db.VarChar(30)
+  template         EmailTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  version          Int
+  subject          String        @db.VarChar(240)
+  bodyHtml         String        @db.MediumText
+  changedByAdminId String?       @db.VarChar(30)
+  changedByEmail   String?       @db.VarChar(254)
+  createdAt        DateTime      @default(now())
+
+  @@unique([templateId, version])
+}
+
+model PersistentRateLimit {
+  bucketKey   String   @id @db.Char(64)
+  namespace   String   @db.VarChar(60)
+  windowStart DateTime
+  count       Int      @default(1)
+  expiresAt   DateTime
+  updatedAt   DateTime @updatedAt
+
+  @@index([expiresAt])
+  @@index([namespace, expiresAt])
+}
+
+model ScheduledJobLock {
+  jobName     String   @id @db.VarChar(80)
+  lockedBy    String   @db.VarChar(100)
+  lockedUntil DateTime
+  updatedAt   DateTime @updatedAt
+}
+
+model ScheduledJobRun {
+  id           String             @id @default(cuid()) @db.VarChar(30)
+  jobName      String             @db.VarChar(80)
+  status       ScheduledJobStatus
+  startedAt    DateTime           @default(now())
+  finishedAt   DateTime?
+  durationMs   Int?
+  summaryJson  Json?
+  errorMessage String?            @db.VarChar(500)
+
+  @@index([jobName, startedAt])
+  @@index([status, startedAt])
+}
+
+// ───────── Phase 11A: Structured Website CMS ─────────
+
+enum CmsVersionStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model CmsPage {
+  id               String           @id @default(cuid()) @db.VarChar(30)
+  slug             String           @unique @db.VarChar(80)
+  title            String           @db.VarChar(160)
+  draftVersion     Int              @default(1)
+  publishedVersion Int              @default(0)
+  updatedByAdminId String?          @db.VarChar(30)
+  updatedByEmail   String?          @db.VarChar(254)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  sections         CmsPageSection[]
+  versions         CmsPageVersion[]
+  previewTokens    CmsPreviewToken[]
+}
+
+model CmsPageSection {
+  id               String   @id @default(cuid()) @db.VarChar(30)
+  pageId           String   @db.VarChar(30)
+  page             CmsPage  @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  sectionKey       String   @db.VarChar(80)
+  label            String   @db.VarChar(120)
+  displayOrder     Int      @default(0)
+  isVisible        Boolean  @default(true)
+  draftJson        Json
+  publishedJson    Json?
+  updatedByAdminId String?  @db.VarChar(30)
+  updatedByEmail   String?  @db.VarChar(254)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([pageId, sectionKey])
+  @@index([pageId, displayOrder])
+}
+
+model CmsPageVersion {
+  id               String           @id @default(cuid()) @db.VarChar(30)
+  pageId           String           @db.VarChar(30)
+  page             CmsPage          @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  version          Int
+  status           CmsVersionStatus @default(DRAFT)
+  snapshotJson     Json
+  note             String?          @db.VarChar(300)
+  createdByAdminId String?          @db.VarChar(30)
+  createdByEmail   String?          @db.VarChar(254)
+  publishedAt      DateTime?
+  createdAt        DateTime         @default(now())
+
+  @@unique([pageId, version])
+  @@index([pageId, createdAt])
+}
+
+model CmsPreviewToken {
+  id               String    @id @default(cuid()) @db.VarChar(30)
+  pageId           String    @db.VarChar(30)
+  page             CmsPage   @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  tokenHash        String    @unique @db.Char(64)
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdByAdminId String?   @db.VarChar(30)
+  createdAt        DateTime  @default(now())
+
+  @@index([pageId, expiresAt])
+}
+
+model WebsiteSettings {
+  id                      String   @id @default(cuid()) @db.VarChar(30)
+  key                     String   @unique @default("default") @db.VarChar(30)
+  websiteDisplayName      String   @db.VarChar(120)
+  companyDisplayName      String   @db.VarChar(160)
+  websiteDescription      String   @db.VarChar(500)
+  businessEmail           String?  @db.VarChar(254)
+  supportEmail            String?  @db.VarChar(254)
+  phonePrimary            String?  @db.VarChar(40)
+  phoneSecondary          String?  @db.VarChar(40)
+  whatsappNumber          String?  @db.VarChar(40)
+  whatsappMessage         String?  @db.VarChar(300)
+  registeredAddress       String?  @db.VarChar(400)
+  businessAddress         String?  @db.VarChar(400)
+  businessHours           String?  @db.VarChar(160)
+  googleMapsUrl           String?  @db.VarChar(500)
+  socialLinksJson         Json
+  primaryLogoUrl          String   @db.VarChar(500)
+  primaryLogoAlt          String   @db.VarChar(200)
+  whiteLogoUrl            String   @db.VarChar(500)
+  whiteLogoAlt            String   @db.VarChar(200)
+  footerLogoUrl           String   @db.VarChar(500)
+  footerLogoAlt           String   @db.VarChar(200)
+  faviconUrl              String   @db.VarChar(500)
+  defaultOgImageUrl       String?  @db.VarChar(500)
+  defaultOgImageAlt       String?  @db.VarChar(200)
+  headerNavJson           Json
+  footerConfigJson        Json
+  defaultSeoTitle         String   @db.VarChar(160)
+  defaultMetaDescription  String   @db.VarChar(320)
+  titleSuffix             String   @db.VarChar(80)
+  canonicalOrigin         String   @db.VarChar(200)
+  gscVerificationToken    String?  @db.VarChar(160)
+  robotsExtraDisallowJson Json
+  cookieBannerEnabled     Boolean  @default(true)
+  cookieBannerHeading     String   @db.VarChar(140)
+  cookieBannerBody        String   @db.VarChar(600)
+  cookiePolicyVersion     String   @db.VarChar(40)
+  cookieExpiryDays        Int      @default(180)
+  updatedByAdminId        String?  @db.VarChar(30)
+  updatedByEmail          String?  @db.VarChar(254)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+}
+
+model SeoPageMetadata {
+  id                String   @id @default(cuid()) @db.VarChar(30)
+  pageKey           String   @unique @db.VarChar(80)
+  label             String   @db.VarChar(120)
+  routePath         String   @db.VarChar(200)
+  seoTitle          String?  @db.VarChar(160)
+  metaDescription   String?  @db.VarChar(320)
+  canonicalUrl      String?  @db.VarChar(500)
+  ogTitle           String?  @db.VarChar(160)
+  ogDescription     String?  @db.VarChar(320)
+  ogImageUrl        String?  @db.VarChar(500)
+  ogImageAlt        String?  @db.VarChar(200)
+  noIndex           Boolean  @default(false)
+  sitemapPriority   Decimal? @db.Decimal(3, 2)
+  sitemapChangeFreq String?  @db.VarChar(20)
+  updatedByAdminId  String?  @db.VarChar(30)
+  updatedByEmail    String?  @db.VarChar(254)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([routePath])
+}
+
+model UrlRedirect {
+  id               String   @id @default(cuid()) @db.VarChar(30)
+  sourcePath       String   @unique @db.VarChar(255)
+  targetPath       String   @db.VarChar(500)
+  statusCode       Int      @default(308)
+  isActive         Boolean  @default(true)
+  note             String?  @db.VarChar(240)
+  createdByAdminId String?  @db.VarChar(30)
+  createdByEmail   String?  @db.VarChar(254)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([isActive])
+}
