@@ -15,6 +15,12 @@
   color: var(--rv-text);
 }
 
+.co-shell.co-shell { background: #f7f9f6; }
+.co-main .co-section { border-radius: 1.2rem; box-shadow: 0 16px 45px -38px rgb(16 43 63 / 30%); }
+.co-main .co-summary { border-radius: 1.2rem; }
+.co-main :is(.co-input, .co-select) { transition: border-color .2s ease, box-shadow .2s ease; }
+@media (prefers-reduced-motion: no-preference) { .co-main { animation: rv-checkout-enter .35s ease both; } @keyframes rv-checkout-enter { from { opacity: .75; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } } }
+
 /* ───────── Simplified Checkout Header ───────── */
 .co-header {
   position: sticky;
@@ -1363,50 +1369,6 @@
 
 .co-grand-note--warn {
   color: #8f2d2d;
-}
-
-.co-shipping-calc {
-  margin-bottom: 0.85rem;
-  padding: 1rem 1.15rem;
-  border: 1px solid var(--rv-border);
-  border-radius: 0.9rem;
-  background: var(--rv-surface);
-}
-
-.co-shipping-calc--error {
-  border-color: rgb(158 42 43 / 35%);
-  background: #fdf6f6;
-}
-
-.co-shipping-calc-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.co-shipping-calc-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  color: var(--rv-primary);
-  font-weight: 650;
-  font-size: 0.95rem;
-}
-
-.co-shipping-calc-price {
-  color: var(--rv-primary);
-  font-family: var(--font-heading);
-  font-size: 1.05rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.co-shipping-calc-meta {
-  margin: 0.35rem 0 0;
-  color: var(--rv-secondary);
-  font-size: 0.82rem;
-  line-height: 1.45;
 }
 
 /* Phase 5D Unpaid Test Order View */

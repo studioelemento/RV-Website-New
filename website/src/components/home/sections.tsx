@@ -4,6 +4,7 @@ import { Container, Section, SectionHeading } from "@/components/ui/layout";
 import { TextLink } from "@/components/ui/actions";
 import { ProductGrid } from "@/components/shop/product-grid";
 import { getCatalogue } from "@/lib/catalogue";
+import { clientLogoFrame } from "@/lib/client-logo-framing";
 import { getHomepageArticles } from "@/lib/articles";
 import { articleHref } from "@/lib/article-utils";
 import { cmsImageUnoptimized, safeCmsHref } from "@/lib/cms";
@@ -130,7 +131,7 @@ export const DEFAULT_HOME_INSIGHTS_CMS: HomeInsightsCmsData = {
 export const DEFAULT_HOME_ENQUIRY_CMS: HomeEnquiryCmsData = {
   heading: "Let’s create value together.",
   description: "For supply enquiries, distribution opportunities or a conversation about working together, get in touch.",
-  image: "/home/munnar-tea-estate.webp",
+  image: "/businesses/industrial-fasteners.png",
   alt: "",
   ctaLabel: "Get in Touch",
   ctaHref: "/contact",
@@ -138,13 +139,29 @@ export const DEFAULT_HOME_ENQUIRY_CMS: HomeEnquiryCmsData = {
 
 export function HomeHero({ cms = DEFAULT_HOME_HERO_CMS }: { cms?: HomeHeroCmsData }) {
   const lines = Array.isArray(cms.titleLines) && cms.titleLines.length > 0 ? cms.titleLines : DEFAULT_HOME_HERO_CMS.titleLines;
-  const imgSrc = safeCmsHref(cms.image, homeHero.image);
+  const requestedImage = safeCmsHref(cms.image, homeHero.image);
+  const isLegacyLandscape = ["/home/munnar-hills.webp", "/home/munnar-tea-estate.webp"].includes(requestedImage);
+  const imgSrc = isLegacyLandscape ? homeHero.image : requestedImage;
   return (
     <section className="home-hero" aria-labelledby="home-title">
-      <Image src={imgSrc} alt={cms.alt} fill sizes="100vw" preload className="home-hero-image" unoptimized={cmsImageUnoptimized(imgSrc)} />
+      <div className="home-hero-visual">
+        <TextLink href="/businesses/industrial-fasteners-bearings" className="hero-division hero-division--industrial">
+          <Image src={imgSrc} alt={isLegacyLandscape ? homeHero.alt : cms.alt} fill sizes="(min-width: 1024px) 28vw, 55vw" preload className="home-hero-image" unoptimized={cmsImageUnoptimized(imgSrc)} />
+          <span>Industrial supply <ArrowRight size={18} aria-hidden /></span>
+        </TextLink>
+        <TextLink href="/businesses/educational-toys" className="hero-division hero-division--toys">
+          <Image src="/businesses/educational-toys.png" alt="Colourful educational toys, puzzles and learning blocks" fill sizes="(min-width: 1024px) 23vw, 45vw" />
+          <span>Learning through play <ArrowRight size={18} aria-hidden /></span>
+        </TextLink>
+        <TextLink href="/businesses/fmcg-health-essentials" className="hero-division hero-division--products">
+          <Image src="/home/everyday-essentials-generated.png" alt="Illustrative arrangement of botanical powder, ginger, lime and glass containers" fill sizes="(min-width: 1024px) 23vw, 45vw" />
+          <span>Everyday essentials <ArrowRight size={18} aria-hidden /></span>
+        </TextLink>
+      </div>
       <Container className="home-hero-content">
+        <div className="home-hero-eyebrow" aria-hidden="true"><span />RV Brothers <span className="home-hero-eyebrow-divider" /> Business Consortium</div>
         <SectionHeading id="home-title" as="h1" size="hero">
-          {lines.map((line, i) => <span key={`${i}-${line}`}>{line}{" "}</span>)}
+          {lines.map((line, i) => <span className={i === lines.length - 1 ? "home-title-accent" : undefined} key={`${i}-${line}`}>{line}{" "}</span>)}
         </SectionHeading>
         <p>{cms.description}</p>
         <div className="home-hero-actions">
@@ -171,12 +188,13 @@ export function BusinessShowcase({ cms = DEFAULT_HOME_BUSINESSES_CMS }: { cms?: 
         </div>
         <div className="home-business-grid">
           {items.map(({ title, description, image, alt, href }, idx) => {
-            const imgSrc = safeCmsHref(image, homeBusinesses[idx]?.image ?? "/businesses/industrial-fasteners.png");
+            const requestedImage = safeCmsHref(image, homeBusinesses[idx]?.image ?? "/businesses/industrial-fasteners.png");
+            const imgSrc = requestedImage === "/businesses/fmcg.png" ? "/products/greenbae-veggie-vitals-pack.avif" : requestedImage;
             return (
               <TextLink key={`${idx}-${href}`} className="home-business" href={safeCmsHref(href, "/businesses")}>
                 <Image
                   src={imgSrc}
-                  alt={alt || title}
+                  alt={requestedImage === "/businesses/fmcg.png" ? "Greenbae Veggie Vitals product packaging" : alt || title}
                   fill
                   sizes="(min-width: 1250px) 340px, (min-width: 640px) 32vw, 92vw"
                   unoptimized={cmsImageUnoptimized(imgSrc)}
@@ -288,26 +306,38 @@ export function ClientLogos({ cms = DEFAULT_HOME_CLIENTS_CMS }: { cms?: HomeClie
   const items = Array.isArray(cms.items) ? cms.items : DEFAULT_HOME_CLIENTS_CMS.items;
   return (
     <Section className="home-client-section" aria-labelledby="home-clients">
-      <Container>
-        <SectionHeading id="home-clients" size="section">{cms.heading}</SectionHeading>
+      <Container className="home-client-layout">
+        <div className="home-client-intro">
+          <span className="home-client-eyebrow"><Handshake size={17} aria-hidden /> Relationships that matter</span>
+          <SectionHeading id="home-clients" size="section">{cms.heading}</SectionHeading>
+          <p>Across industries.<br />Built on relationships.</p>
+          <span className="home-client-rule" aria-hidden />
+        </div>
         <ul className="home-client-logos">
           {items.map(({ name, image, alt, url }, idx) => {
-            const imgSrc = safeCmsHref(image, homeClients[idx]?.image ?? "/clients/isro.png");
+            const imgSrc = image.trim() ? safeCmsHref(image, "") : "";
+            const frame = clientLogoFrame(imgSrc);
             const imgEl = (
               <Image
                 src={imgSrc}
                 alt={alt || name}
-                fill
-                sizes="156px"
+                {...(frame ? frame.intrinsic : { fill: true })}
+                sizes="(min-width: 768px) 180px, 120px"
                 unoptimized={cmsImageUnoptimized(imgSrc)}
+                style={frame?.image}
               />
             );
             const safeUrl = url && url.trim() ? safeCmsHref(url, "") : "";
             return (
               <li key={`${idx}-${name}`}>
-                {safeUrl ? (
-                  <a href={safeUrl} rel="noopener noreferrer" target="_blank" aria-label={name}>{imgEl}</a>
-                ) : imgEl}
+                <div className="home-client-logo-stage">
+                  {imgSrc ? <div className={frame ? "home-client-art home-client-art--framed" : "home-client-art"} style={frame?.box}>
+                  {safeUrl ? (
+                    <a href={safeUrl} rel="noopener noreferrer" target="_blank" aria-label={name}>{imgEl}</a>
+                  ) : imgEl}
+                  </div> : <span className="home-client-text">{name}</span>}
+                </div>
+                <p className="home-client-name">{name}</p>
               </li>
             );
           })}
@@ -372,7 +402,8 @@ export async function InsightsShowcase({ cms = DEFAULT_HOME_INSIGHTS_CMS }: { cm
 }
 
 export function BusinessEnquiryCTA({ cms = DEFAULT_HOME_ENQUIRY_CMS }: { cms?: HomeEnquiryCmsData }) {
-  const imgSrc = safeCmsHref(cms.image, "/home/munnar-tea-estate.webp");
+  const requestedImage = safeCmsHref(cms.image, "/businesses/industrial-fasteners.png");
+  const imgSrc = requestedImage.startsWith("/home/munnar-") ? "/businesses/industrial-fasteners.png" : requestedImage;
   return (
     <Section className="home-enquiry" aria-labelledby="home-enquiry">
       <Image className="home-enquiry-image" src={imgSrc} alt={cms.alt ?? ""} fill sizes="100vw" unoptimized={cmsImageUnoptimized(imgSrc)} />

@@ -2,7 +2,7 @@ export const aboutHero = {
   label: "About Us",
   title: "Built on trust. Growing with purpose.",
   description: "Meet the family behind RV Brothers, a Kerala business with roots in industrial distribution and a commitment to the people it serves.",
-  image: { src: "/home/munnar-tea-estate.webp", alt: "Rolling tea hills in Munnar, Kerala" },
+  image: { src: "/home/about-collaboration-generated.png", alt: "Illustrative product-sourcing collaboration with industrial samples and wooden learning blocks" },
 } as const;
 
 export const aboutCompany = {

@@ -33,6 +33,7 @@ export function SiteFooter({ siteConfig }: { siteConfig?: PublicWebsiteSettingsD
   return (
     <footer className="site-footer">
       <Container>
+        <div className="footer-masthead" aria-hidden="true">RV Brothers<span>Business Consortium</span></div>
         <div className="footer-grid">
           <div className="footer-brand">
             <Link href="/" aria-label={`${siteConfig?.websiteDisplayName ?? "RV Brothers Business Consortium"} home`} className="brand-link">

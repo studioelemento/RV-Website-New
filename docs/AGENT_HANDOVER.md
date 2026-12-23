@@ -1,5 +1,85 @@
 # Development Agent Handover
 
+## Mobile interaction motion
+
+- Added mobile page-entry glide, tactile button presses, staggered navigation links, submenu reveals and coordinated cookie/dialog presentation. Native navigation dialogs animate dismissal where discrete CSS transitions are supported; other browsers retain immediate native dismissal. Cart timing stays aligned with its existing 260ms close lifecycle. No navigation interception, new dependencies or workflow changes.
+- Website lint and production build passed. Browser verified active navigation/cart/cookie animations, drawer opening/closing, reduced motion and review form. Desktop layouts retained. Visual review pending; physical-device frame-rate testing not performed.
+
+
+## About hero image replacement
+
+- Replaced the landscape with generated illustrative product-sourcing collaboration, matching the teal/sage palette. Retired stock CMS paths resolve to the new default while custom artwork remains supported. No database changes.
+- Website lint and production build passed; desktop/mobile browser checks passed without console errors, broken images or horizontal overflow. Previews: about-image-about-desktop.png and about-image-about-mobile.png. Awaiting visual approval.
+
+
+## Client additions and logo sizing
+
+- Added DEEDI, EVM, Family Plastics and OKA-Basu’s Metal Technologies to the local CMS homepage draft and a new published snapshot; previous version retained and audited. Unrelated draft content was preserved. `backend/scripts/add-home-clients.ts` is local-only and idempotent.
+- EVM and Family Plastics use downloaded public logo artwork; DEEDI and OKA-Basu’s currently have name-only cards because the pasted originals were not available as files and matching public originals could not be retrieved. Actual logo completion is blocked on those two originals.
+- Existing four logos and two recovered logos use measured artwork bounds in CSS to normalize visible sizing without changing the source images. Desktop uses a four-by-two client grid; mobile uses two columns. Browser checks passed without console errors or broken images.
+
+- Redesigned the homepage client section as a teal introduction panel paired with a responsive two-by-two logo grid and organisation names. Existing CMS heading, client records and optional links remain intact.
+
+- Greenbae section on the consumer-business page now uses the Veggie Vitals primary packaging photo. Updated defaults and mapped the original CMS photo path at render time; custom images remain supported and no CMS records were modified.
+
+- Replaced the hero product cutout with a generated sage-toned consumer-essentials still life, fitted edge-to-edge. It is labelled as illustrative in alt text and does not depict actual branded packaging. Original catalogue photography remains unchanged.
+
+- Edited the hero Veggie Vitals photo using built-in imagegen: removed the white background and added a soft contact shadow on transparent alpha. Saved a separate `website/public/products/greenbae-veggie-vitals-cutout.png` and updated the hero reference; original catalogue artwork is preserved.
+
+- Narrowed the desktop cart drawer from 32rem to 26rem (416px); mobile remains bounded to the viewport.
+
+- Palette adjustment: replaced the rejected bright-blue accent and blue-tinted surfaces with deep teal (`#126B5E`), a darker teal hover (`#0C5147`) and soft green neutrals. Lime remains the secondary accent.
+
+## Modern business-led redesign — awaiting review
+
+- Owner rejected the Warm Editorial Luxury iteration and unrelated landscape imagery. Replaced that design system with bold sans-serif typography, blue/lime accents, layered rounded surfaces and a hero mosaic representing industrial supply, educational toys and actual Greenbae products. Original landscape hero paths are mapped to relevant imagery at render time; CMS records are not rewritten. About and consumer-business default imagery now references relevant supplied assets.
+- Website lint/typecheck/build and browser checks passed for the initial implementation. Representative pages showed no console errors/broken images; homepage 360/768/1920 checks, reduced motion, drawer/menu controls, review form and populated Buy Now checkout passed. No order/payment submitted. Minor final imagery replacements are covered by final build checks. Visual approval remains pending; previous warm-editorial direction is rejected.
+
+## Phase II visual overhaul — awaiting visual approval
+
+- Owner explicitly rejected refinement of the old language and selected Warm Editorial Luxury. Implemented a new scoped public-site design system: ivory/charcoal/bronze, serif display typography, square framing, asymmetric homepage/business compositions, borderless products, editorial product details, paper-style cart/checkout/tracking, privacy surfaces and footer masthead. Existing content, CMS behavior and business logic are retained.
+- Website lint/typecheck/build passed. Browser checks covered homepage, About, all business pages, Contact, products, tracking, cart, Insights, policy and checkout; no reported console errors/broken images. Homepage widths 360/768/1920, reduced motion, cart/menu open-close and review form passed. A populated Buy Now checkout was opened without order/payment submission. Final review previews use `phase2-design-*` under `docs/previews/`.
+
+## Website performance optimization
+
+- Memoized public API and published CMS reads within each React server render, preserving request deadlines, no-store freshness between requests, and mutation behavior. Redirect cache refreshes now share one in-flight request. Review form JavaScript loads when the form is opened.
+- Website lint, typecheck and build passed. `node --import tsx scripts/verify-redirect-dedup.ts` (from website) verified eight concurrent requests use one backend refresh with identical redirects. Clean-browser checks passed responsive layout, reduced motion, cart/menu opening and closing, and on-demand review-form rendering. No reliable production speedup percentage was measured; local timings during builds were not comparable.
+
+## Shared website motion
+
+- Added a shared motion stylesheet and route-change fade controller without remounting page state. Cookie notices/preferences, search and product menus, feedback panels, buttons and backdrops share restrained motion. Reduced motion disables CSS animation and cancels route animation.
+
+## Checkout shipping presentation
+
+- Removed the customer-facing shipment-weight, slab and delivery-configuration panel from checkout. The order summary still shows the calculated shipping charge or an unavailable/pending state; internal shipping calculations and checkout gating are unchanged. Populated-checkout browser verification remains pending.
+
+## Public website premium redesign — awaiting visual approval
+
+- Reworked the shared header and footer, homepage, product tiles and product introduction, tracking page, cart, drawer and checkout surfaces. Added restrained entrance, hover, button, drawer and dialog motion without changing shopping or tracking logic. Reduced motion is honoured.
+- Website lint, typecheck and build passed. Clean Edge checks covered homepage, About, Contact, product, tracking and cart; 360/768/1920 homepage widths had no overflow; cart drawer and mobile navigation opened and closed; reduced-motion mode disabled the entrance animation. Full checkout, tracking verification and populated-cart flows were not exercised.
+- Review [homepage desktop](previews/modern-refresh-home-desktop.png), [homepage mobile](previews/modern-refresh-home-mobile.png), [product tiles](previews/premium-products-desktop.png), [product mobile](previews/modern-refresh-product-mobile.png), [tracking](previews/modern-refresh-tracking-desktop.png), and [cart drawer](previews/premium-cart-drawer-mobile.png). This supersedes the earlier visual refresh; owner review remains pending.
+
+## Website visual refresh — awaiting visual approval
+
+- Refined the public website's existing editorial design with a branded homepage hero detail, more expressive image framing, softened product and contact surfaces, and subtle entry, hover, navigation and focus transitions. Existing CMS content, checkout workflows and business rules remain unchanged; motion respects reduced-motion preferences.
+- Review [desktop homepage](previews/modern-refresh-home-desktop.png), [mobile homepage](previews/modern-refresh-home-mobile.png), [desktop About](previews/modern-refresh-about-desktop.png), [mobile Contact](previews/modern-refresh-contact-mobile.png), and [mobile product](previews/modern-refresh-product-mobile.png). Visual approval is pending.
+
+## Weight-only purchase readiness
+
+- Purchase activation and storefront/cart/order eligibility now require a positive packaged shipment weight, not dimensions. Dimensions remain optional and are validated when provided. Existing shipping slab, stock, tax, pricing, and activation gates remain in place; no data or schema changed.
+- Targeted weight-only readiness and purchasability checks passed. Authenticated browser verification is pending. Catalogue baseline verification was already failing because its original one-variant-per-product assertion no longer matches current data.
+
+## Read-only security and tax screens
+
+- Replaced the Security and Taxes placeholders with permission-checked, read-only views. Security reads effective backend timeouts and lockouts; Taxes reads the effective backend supplier state and checks product HSN/GST field formats when the administrator also has `products.read`. The product check is capped at 500 and explicitly identifies truncation.
+- No settings, database schema, or production data were modified. Tax checks do not establish legal correctness. Authenticated browser and role-specific checks remain pending; anonymous access to both new endpoints returned 401 with no-store. `catalogue:verify` failed its original one-variant-per-product assertion after catalogue changes; existing data was preserved.
+
+## Local performance and hydration investigation
+
+- Website settings are now deduplicated within each React server render, retaining fresh settings on subsequent requests. Local warm development responses improved in a small, uncontrolled sample; production performance remains unbenchmarked.
+- The reported hydration warning showed browser-injected `data-scribe-recorder-ready` and `cz-shortcut-listen` attributes on the root elements. Verify in a browser profile with extensions disabled; do not suppress hydration warnings globally.
+- No database migrations or production deployment were performed. Prisma migration status and catalogue integrity checks passed.
+
 ## Project Identity
 
 - **Project**: RV Brothers Business Consortium corporate website & integrated eCommerce platform

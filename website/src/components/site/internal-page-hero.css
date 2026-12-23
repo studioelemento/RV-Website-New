@@ -30,7 +30,7 @@
   margin-top: clamp(0.85rem, 2vw, 1.4rem);
   color: var(--rv-secondary);
 }
-.internal-hero-image { position: relative; aspect-ratio: 2.15; background: var(--rv-secondary); }
+.internal-hero-image { position: relative; overflow: hidden; border-radius: 0.85rem; aspect-ratio: 2.15; background: var(--rv-secondary); }
 .internal-hero-image img { object-fit: cover; object-position: center 48%; }
 @media (min-width: 48rem) {
   .internal-hero-grid { grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr); }

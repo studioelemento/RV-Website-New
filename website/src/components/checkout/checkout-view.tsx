@@ -17,11 +17,9 @@ import {
   Package,
   Receipt,
   RotateCw,
-  Scale,
   ShieldCheck,
   ShoppingBag,
   Tag,
-  Truck,
   User,
   X,
   Zap,
@@ -493,7 +491,7 @@ function OrderSummaryContent({
               )}
               {!couponError && !coupon?.error && coupon?.applied && (
                 <p className="co-coupon-hint">
-                  Applies to eligible product totals; shipping charge remains weight-based.
+                  Applies to eligible product totals; shipping is charged separately.
                 </p>
               )}
             </div>
@@ -592,7 +590,7 @@ function OrderSummaryContent({
               <span className="co-grand-amount">{money(commercial.finalPayableAmount)}</span>
             </div>
             <p className="co-grand-note">
-              Includes GST-inclusive products &amp; {shipping?.totalWeightGrams} g weight-based shipping.
+              Includes GST-inclusive products and shipping.
               {commercial.isPreviewFixtureQuote ? " Development preview — not a live charge." : ""}
             </p>
           </>
@@ -608,7 +606,7 @@ function OrderSummaryContent({
             </div>
             <p className="co-grand-note co-grand-note--warn">
               {shipping && !shipping.ok
-                ? shipping.errorMessage
+                ? "Shipping is currently unavailable for this order. Please contact us for assistance."
                 : "Select delivery state to confirm tax split and final payable total."}
             </p>
           </>
@@ -1974,61 +1972,6 @@ export function CheckoutView({
                           )}
                         </div>
                       </div>
-                    </section>
-
-                    {/* 4. Delivery method */}
-                    <section className="co-section" aria-labelledby="co-sec-shipping">
-                      <div className="co-section-head">
-                        <div className="co-section-title-wrap">
-                          <span className="co-section-icon" aria-hidden="true">
-                            <Truck size={17} strokeWidth={1.75} />
-                          </span>
-                          <div>
-                            <h2 className="co-section-title" id="co-sec-shipping">Delivery &amp; weight-based shipping</h2>
-                            <p className="co-section-desc">
-                              Calculated exclusively from combined SKU shipment weights across active slabs.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      {checkout.commercial?.shipping && (
-                        <div
-                          className={`co-shipping-calc${checkout.commercial.shipping.ok ? "" : " co-shipping-calc--error"}`}
-                        >
-                          <div className="co-shipping-calc-row">
-                            <span className="co-shipping-calc-title">
-                              <Scale size={15} aria-hidden="true" />
-                              Total shipment weight: {checkout.commercial.shipping.totalWeightGrams} g
-                            </span>
-                            <span className="co-shipping-calc-price">
-                              {checkout.commercial.shipping.ok && checkout.commercial.shipping.chargeInr
-                                ? money(checkout.commercial.shipping.chargeInr)
-                                : "Blocked"}
-                            </span>
-                          </div>
-                          {checkout.commercial.shipping.ok && checkout.commercial.shipping.matchedSlab ? (
-                            <p className="co-shipping-calc-meta">
-                              Matched weight slab: {checkout.commercial.shipping.matchedSlab.minWeightGrams}–
-                              {checkout.commercial.shipping.matchedSlab.maxWeightGrams} g. Shipping does not vary by city, state, PIN code, distance, or courier zone; PIN-code serviceability remains an independent check.
-                            </p>
-                          ) : (
-                            <p className="co-shipping-calc-meta" role="alert">
-                              {checkout.commercial.shipping.errorMessage}
-                            </p>
-                          )}
-                        </div>
-                      )}
-
-                      {checkout.deliveryMethods.map((method) => (
-                        <div key={method.key} className="co-method-box">
-                          <div className="co-method-top">
-                            <span className="co-method-name">{method.label}</span>
-                            <span className="co-pending-pill">Pending configuration</span>
-                          </div>
-                          <p className="co-method-desc">{method.description}</p>
-                        </div>
-                      ))}
                     </section>
 
                     {/* 5. Payment */}

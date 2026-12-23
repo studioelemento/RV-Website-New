@@ -1,0 +1,15 @@
+.tracking-hero { position: relative; overflow: hidden; background: #102b3f; color: white; padding-block: clamp(4rem, 8vw, 7rem) clamp(5rem, 10vw, 9rem); }
+.tracking-hero::after { content: ""; position: absolute; width: 34rem; aspect-ratio: 1; right: -9rem; top: -15rem; border: 1px solid rgb(255 255 255 / 12%); border-radius: 50%; box-shadow: 0 0 0 4rem rgb(255 255 255 / 3%), 0 0 0 8rem rgb(255 255 255 / 3%); pointer-events: none; }
+.tracking-hero-inner { position: relative; z-index: 1; }
+.tracking-eyebrow { color: #b4d7cf; font-size: .72rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+.tracking-hero h1 { margin-top: 1rem; max-width: 13ch; font-family: var(--font-heading); font-size: clamp(2.8rem, 6vw, 5.4rem); font-weight: 700; letter-spacing: -.055em; line-height: 1.03; }
+.tracking-hero h1 span { color: #a7d1c5; }
+.tracking-intro { max-width: 55ch; margin-top: 1.3rem; color: #d5e2e5; line-height: 1.7; }
+.tracking-content { position: relative; margin-top: -3rem; padding-bottom: clamp(4rem, 8vw, 7rem); }
+.tracking-card { max-width: 46rem; margin-inline: auto; background: #fff; border: 1px solid #e0e8e8; border-radius: 1.35rem; padding: clamp(1.25rem, 4vw, 2.75rem); box-shadow: 0 28px 75px -35px rgb(16 43 63 / 35%); }
+.tracking-card form { gap: 1.2rem !important; }
+.tracking-card input { min-height: 3.25rem; transition: border-color .2s ease, box-shadow .2s ease; }
+.tracking-card input:focus-visible { outline: 2px solid #294b60; outline-offset: 2px; box-shadow: 0 0 0 5px rgb(41 75 96 / 10%); }
+.tracking-card button { min-height: 3rem; transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
+.tracking-card button:active:not(:disabled) { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) { .tracking-card input, .tracking-card button { transition: none; } .tracking-card button:active { transform: none; } }

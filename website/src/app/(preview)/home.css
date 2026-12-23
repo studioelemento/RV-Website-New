@@ -3,7 +3,7 @@
   isolation: isolate;
   display: grid;
   align-items: center;
-  min-height: clamp(35rem, 48vw, 47rem);
+  min-height: clamp(38rem, 51vw, 50rem);
   background: var(--rv-primary);
   color: var(--rv-surface);
   --rv-focus: var(--rv-surface);
@@ -17,6 +17,10 @@
   background: linear-gradient(90deg, rgb(16 43 63 / 88%) 0%, rgb(16 43 63 / 67%) 38%, rgb(16 43 63 / 10%) 78%, transparent 100%);
 }
 .home-hero-content { position: relative; z-index: 1; padding-block: clamp(4rem, 8vw, 8rem); }
+.home-hero-eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: 0.65rem; margin-bottom: clamp(1.3rem, 2.3vw, 2rem); color: #e0ecef; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.16em; line-height: 1.5; text-transform: uppercase; }
+.home-hero-eyebrow > span:first-child { width: 2.25rem; height: 1px; background: #b6d0cd; }
+.home-hero-eyebrow-divider { width: 0.2rem; height: 0.2rem; border-radius: 50%; background: #b6d0cd; }
+.home-hero h1 { max-width: 14ch; text-wrap: balance; }
 .home-hero h1, .home-enquiry h2 { color: var(--rv-surface); }
 .home-hero h1 span { display: block; }
 .home-hero p {
@@ -33,12 +37,12 @@
   gap: 0.7rem;
   min-height: 3.125rem;
   border: 1px solid transparent;
-  border-radius: var(--rv-radius);
-  padding: 0.65rem 1rem;
+  border-radius: 0.55rem;
+  padding: 0.75rem 1.15rem;
   font-size: 0.9rem;
   font-weight: 650;
   text-decoration: none;
-  transition: background-color var(--rv-transition), border-color var(--rv-transition);
+  transition: background-color var(--rv-transition), border-color var(--rv-transition), transform 240ms ease, box-shadow 240ms ease;
 }
 .home-cta-light, .home-cta-light:hover, .home-cta-light:active { color: var(--rv-primary); background: var(--rv-surface); }
 .home-cta-light:hover { background: var(--rv-stone); }
@@ -79,7 +83,10 @@
   background: var(--rv-primary);
   color: var(--rv-surface);
   text-decoration: none;
+  overflow: hidden;
+  border-radius: 0.8rem;
 }
+.home-business img { transition: transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 .home-business img, .home-insight-image img, .home-story-image img { object-fit: cover; }
 .home-business::after { position: absolute; inset: 0; content: ""; background: linear-gradient(180deg, transparent 15%, rgb(16 43 63 / 72%) 49%, rgb(16 43 63 / 99%) 100%); }
 .home-business-copy { position: relative; z-index: 1; width: 100%; padding: clamp(0.85rem, 1.7vw, 1.45rem); }
@@ -115,7 +122,7 @@
 }
 
 .home-story { display: grid; align-items: center; gap: clamp(1.5rem, 5vw, 5rem); }
-.home-story-image { aspect-ratio: 1.38; }
+.home-story-image { aspect-ratio: 1.38; border-radius: 0.8rem; }
 .home-story-image img { object-position: center 48%; }
 .home-story figcaption { margin-top: 0.45rem; font-size: 0.8125rem; color: var(--rv-muted); }
 .home-story-copy { max-width: 55ch; }
@@ -136,7 +143,7 @@
 
 .home-insight-grid { display: grid; gap: 1.7rem clamp(1rem, 2.6vw, 2.5rem); }
 .home-insight-grid article { display: flex; flex-direction: column; min-width: 0; }
-.home-insight-image { aspect-ratio: 1.7; }
+.home-insight-image { aspect-ratio: 1.7; border-radius: 0.65rem; }
 .home-insight-grid article:first-child img { object-position: center 76%; }
 .home-insight-grid h3 { font-size: clamp(1.15rem, 1.65vw, 1.4rem); margin-top: 0.9rem; }
 .home-insight-grid article > p { margin-block: 0.55rem 0.55rem; }
@@ -147,6 +154,56 @@
 .home-enquiry::after { position: absolute; inset: 0; content: ""; background: linear-gradient(180deg, transparent, rgb(16 43 63 / 18%) 46%, var(--rv-primary)), linear-gradient(90deg, rgb(16 43 63 / 87%), rgb(16 43 63 / 60%) 43%, rgb(16 43 63 / 14%) 86%); }
 .home-enquiry-inner { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem 3rem; min-height: clamp(9rem, 14vw, 14rem); }
 .home-enquiry p { margin-top: 0.85rem; color: var(--rv-footer-text); max-width: 48ch; }
+
+/* A more spacious, image-led opening and editorial business collection. */
+.home-hero { min-height: min(51rem, calc(100svh - 5rem)); }
+.home-hero::after { background: linear-gradient(90deg, #0b2334 0%, rgb(11 35 52 / 94%) 27%, rgb(11 35 52 / 55%) 56%, rgb(11 35 52 / 8%) 100%), linear-gradient(0deg, rgb(11 35 52 / 35%), transparent 40%); }
+.home-hero-content { padding-block: clamp(5rem, 10vw, 9rem); }
+.home-hero h1 { max-width: 13ch; font-size: clamp(3.1rem, 5.7vw, 6rem); line-height: 1.02; letter-spacing: -.06em; }
+.home-hero p { max-width: 43ch; line-height: 1.8; }
+.home-hero-actions { margin-top: 2.35rem; gap: .9rem; }
+.home-cta { min-height: 3.5rem; padding-inline: 1.4rem; border-radius: 999px; }
+.home-business-layout { align-items: start; }
+.home-business-intro { position: relative; padding-top: 1.4rem; }
+.home-business-intro::before { content: ""; position: absolute; left: 0; top: 0; width: 3rem; height: 3px; background: #709b90; }
+.home-business-grid { counter-reset: business; }
+.home-business { counter-increment: business; min-height: 23rem; border-radius: 1.15rem; }
+.home-business::before { content: "0" counter(business); position: absolute; z-index: 1; top: 1.25rem; left: 1.35rem; color: white; font-size: .72rem; font-weight: 650; letter-spacing: .14em; }
+.home-business::after { background: linear-gradient(180deg, rgb(9 29 42 / 25%) 0%, transparent 30%, rgb(9 29 42 / 94%) 100%); }
+.home-business-copy { padding: clamp(1.25rem, 2.2vw, 2rem); }
+.home-business h3 { font-size: clamp(1.35rem, 2vw, 1.75rem); line-height: 1.2; }
+.home-business-action { margin-top: 1.2rem; padding-top: .85rem; border-top: 1px solid rgb(255 255 255 / 35%); }
+.home-section-head { padding-bottom: 1.25rem; border-bottom: 1px solid var(--rv-border); }
+.home-story-image { border-radius: 1.3rem; }
+.home-section-label { letter-spacing: .12em; text-transform: uppercase; font-size: .7rem; }
+.home-client-section { background: #f9faf8; }
+.home-enquiry-inner { min-height: clamp(16rem, 27vw, 24rem); }
+@media (max-width: 47.99rem) {
+  .home-hero { min-height: 38rem; }
+  .home-hero::after { background: linear-gradient(180deg, rgb(11 35 52 / 5%) 0%, rgb(11 35 52 / 65%) 40%, #0b2334 100%); }
+  .home-hero-content { padding-block: 10rem 3rem; }
+  .home-hero h1 { font-size: clamp(2.45rem, 10vw, 3.6rem); }
+  .home-business { min-height: 19rem; }
+  .home-enquiry-inner { min-height: 16rem; }
+}
+
+/* Card height is set independently so narrow grid columns never expand. */
+.home-business-grid .home-business { aspect-ratio: auto; }
+
+@media (hover: hover) and (pointer: fine) {
+  .home-business:hover img { transform: scale(1.045); }
+  .home-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgb(4 20 30 / 18%); }
+  .home-arrow-link svg, .home-business-action svg, .home-cta svg { transition: transform 240ms ease; }
+  .home-arrow-link:hover svg, .home-business:hover .home-business-action svg, .home-cta:hover svg { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero-eyebrow, .home-hero h1, .home-hero p, .home-hero-actions { animation: home-arrive 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .home-hero h1 { animation-delay: 80ms; }
+  .home-hero p { animation-delay: 160ms; }
+  .home-hero-actions { animation-delay: 220ms; }
+  @keyframes home-arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+}
 
 @media (min-width: 44rem) {
   .home-insight-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

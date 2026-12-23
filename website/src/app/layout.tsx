@@ -4,6 +4,9 @@ import type { ReactNode } from "react";
 import { getCanonicalOrigin } from "@/lib/seo";
 import { getPublicWebsiteConfig } from "@/lib/website-config";
 import "./globals.css";
+import "./motion.css";
+import "./design-language.css";
+import { SiteMotion } from "@/components/site/site-motion";
 
 const inter = localFont({
   src: "./fonts/inter.woff2", weight: "400 800", display: "swap", variable: "--font-inter",
@@ -69,7 +72,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
   return (
     <html lang="en" className={`${inter.variable} ${jakarta.variable}`}>
-      <body>
+      <body className="rv-v2">
+        <SiteMotion />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify([orgJsonLd, siteJsonLd]).replace(/</g, "\\u003c") }}

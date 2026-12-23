@@ -138,6 +138,10 @@ export const DEFAULT_CMS_PAGES: readonly DefaultCmsPageDefinition[] = [
             { name: "Kerala State Electricity Board", image: "/clients/kseb.png", alt: "Kerala State Electricity Board", url: "" },
             { name: "Ministry of Women and Child Development", image: "/clients/ministry-of-women-and-child-development.jpg", alt: "Ministry of Women and Child Development", url: "" },
             { name: "Indian Space Research Organisation", image: "/clients/isro.png", alt: "Indian Space Research Organisation", url: "" },
+            { name: "DEEDI", image: "", alt: "DEEDI", url: "" },
+            { name: "EVM", image: "/clients/evm-source.jpg", alt: "EVM", url: "" },
+            { name: "Family Plastics", image: "/clients/family-plastics-source.png", alt: "Family Plastics", url: "" },
+            { name: "OKA-Basu’s Metal Technologies", image: "", alt: "OKA-Basu’s Metal Technologies", url: "" },
           ],
         },
       },
@@ -180,8 +184,8 @@ export const DEFAULT_CMS_PAGES: readonly DefaultCmsPageDefinition[] = [
           heading: "Built on trust. Growing with purpose.",
           description:
             "Meet the family behind RV Brothers, a Kerala business with roots in industrial distribution and a commitment to the people it serves.",
-          image: "/home/munnar-tea-estate.webp",
-          alt: "Rolling tea hills in Munnar, Kerala",
+          image: "/home/about-collaboration-generated.png",
+          alt: "Illustrative product-sourcing collaboration with industrial samples and wooden learning blocks",
         },
       },
       {
@@ -509,8 +513,8 @@ export const DEFAULT_CMS_PAGES: readonly DefaultCmsPageDefinition[] = [
           greenbaeHeading: "Greenbae",
           greenbae:
             "RV Brothers developed Greenbae as its own health essentials line. Greenbae Nutri Mix and Veggie Vitals are part of that range.",
-          greenbaeImage: "/products/greenbae-veggie-vitals.png",
-          greenbaeImageAlt: "Original Greenbae Veggie Vitals packaging",
+          greenbaeImage: "/products/greenbae-veggie-vitals-pack.avif",
+          greenbaeImageAlt: "Greenbae Veggie Vitals primary product photo",
           associatedHeading: "Associated brands and products",
           associated: [
             { title: "MICAE", description: "The consortium expanded its consumer business through an association with MICAE. MICAE Ginger Can appears in the existing product portfolio." },

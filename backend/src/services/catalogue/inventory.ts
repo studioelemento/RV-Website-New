@@ -24,8 +24,7 @@ export function isPurchasable(product: PurchaseFields, variant: StockFields, eff
   const chargeable = effectivePrice?.greaterThan(0) === true;
   const taxConfigured = product.hsnCode !== null && /^(?:\d{4}|\d{6}|\d{8})$/.test(product.hsnCode)
     && product.gstRate !== null && product.gstRate.greaterThanOrEqualTo(0) && product.gstRate.lessThanOrEqualTo(100);
-  const shippingConfigured = [variant.weightGrams, variant.lengthMm, variant.widthMm, variant.heightMm]
-    .every(value => value !== null && value.greaterThan(0));
+  const shippingConfigured = variant.weightGrams !== null && variant.weightGrams.greaterThan(0);
   return product.purchaseEnabled && taxConfigured && chargeable && shippingConfigured
     && (availability === "IN_STOCK" || availability === "BACKORDER");
 }

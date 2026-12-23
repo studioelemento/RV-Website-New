@@ -1,6 +1,31 @@
 # Design system
 
-The approved design language is Contemporary Corporate Editorial. Phase 2A implements the shared design system and navigation shell.
+Current palette amendment: primary accent `#126B5E`, hover `#0C5147`, ink `#192C29`, soft green neutrals, and lime `#D6EF8C`. This supersedes the blue accent recorded below.
+
+## Current direction — Modern business ecosystem (awaiting review)
+
+The owner rejected the warm editorial iteration below. The active public-site design uses bold Plus Jakarta Sans headings, Inter interface text, deep ink `#142036`, blue `#3559E8`, lime `#D6EF8C`, white and cool surfaces `#F1F4F9`. Rounded, layered cards and relevant division/product imagery replace serif minimalism and landscape photography. `design-language.css` is the active scoped implementation. Historical sections below are not the current approved direction.
+
+## Phase II — Warm Editorial Luxury
+
+The owner selected a complete replacement of the original visual language with Warm Editorial Luxury. This implementation awaits visual approval. It uses ivory paper surfaces, charcoal typography, muted bronze accents, expressive system-serif display headings, fine rules, square framing, and asymmetric editorial compositions. The homepage uses a split text/photography spread; products use a borderless collection; cart and checkout use paper-style columns and ledger summaries. The shared footer has a large typographic masthead.
+
+`website/src/app/design-language.css` defines this public-site system within the `rv-v2` body scope. The legacy styles below provide component structure and historical context. The phase-II scope takes precedence over legacy visual rules, including route-loaded styles. Existing self-hosted Inter remains the interface font; Georgia supplies the display typography without another font download. Motion retains reduced-motion support.
+
+| Current role | Colour |
+| --- | --- |
+| Charcoal / primary text | #292820 |
+| Bronze / accent | #80613B |
+| Ivory / primary surface | #FAF8F2 |
+| Paper / alternate surface | #EEE9DF |
+| Secondary text | #665B49 |
+| Borders | #D9D2C5 |
+
+## Original design system (historical)
+
+The original design language was Contemporary Corporate Editorial.
+
+The public website premium redesign is awaiting owner review. It retains the existing palette while reworking the header, editorial hero, product presentation, tracking, cart and checkout surfaces. Entrance, button, drawer and dialog motion is restrained and disabled when reduced motion is requested.
 
 | Role | Colour |
 | --- | --- |

@@ -6,6 +6,19 @@
   background: var(--rv-surface);
 }
 
+.pdp-intro-section.pdp-intro-section { padding-block: clamp(1.4rem, 3vw, 3rem) clamp(3.5rem, 7vw, 6rem); background: linear-gradient(180deg, #f7f9f6, #fff 70%); }
+.pdp-intro-section .pdp-intro-grid { gap: clamp(2rem, 6vw, 6rem); }
+.pdp-intro-section .pdp-gallery-stage { border-radius: 1.35rem; background: #f0f3ef; }
+.pdp-intro-section .pdp-intro-summary { padding-block: clamp(.5rem, 2vw, 2rem); }
+.pdp-intro-section .pdp-title.rv-heading--page { font-size: clamp(2.1rem, 4vw, 4rem); letter-spacing: -.05em; line-height: 1.06; }
+.pdp-intro-section .pdp-price-block { margin-top: 1.5rem; }
+.pdp-intro-section .pdp-variation-option { transition: background-color .2s ease, border-color .2s ease, transform .2s ease; }
+.pdp-intro-section .pdp-variation-option:active:not(:disabled) { transform: scale(.97); }
+.pdp-lightbox[open] { animation: pdp-dialog-enter .25s ease both; }
+@keyframes pdp-dialog-enter { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .pdp-intro-section .pdp-variation-option { transition: none; } .pdp-intro-section .pdp-variation-option:active { transform: none; } }
+
+
 .pdp-breadcrumb {
   margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
   font-size: 0.875rem;

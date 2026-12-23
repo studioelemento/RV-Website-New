@@ -82,6 +82,7 @@ export function CookieConsentProvider({ config, analytics, children }: Props) {
       {hydrated && bannerVisible && !modalOpen ? (
         <aside
           role="dialog"
+          className="cookie-notice"
           aria-live="polite"
           aria-label={config.heading}
           data-testid="cookie-consent-banner"
@@ -170,6 +171,7 @@ export function CookieConsentProvider({ config, analytics, children }: Props) {
       {modalOpen ? (
         <div
           role="dialog"
+          className="cookie-preferences"
           aria-modal="true"
           aria-label="Cookie preferences"
           style={{

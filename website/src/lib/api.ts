@@ -1,8 +1,9 @@
 import "server-only";
+import { cache } from "react";
 
 export type ApiGetResult = { ok: true; data: unknown } | { ok: false; status: number };
 
-export async function apiGetResult(path: `/api/v1/${string}`): Promise<ApiGetResult> {
+export const apiGetResult = cache(async (path: `/api/v1/${string}`): Promise<ApiGetResult> => {
   const baseUrl = process.env.API_BASE_URL;
   if (!baseUrl) return { ok: false, status: 503 };
 
@@ -17,9 +18,9 @@ export async function apiGetResult(path: `/api/v1/${string}`): Promise<ApiGetRes
   } catch {
     return { ok: false, status: 503 };
   }
-}
+});
 
-export async function apiGet(path: `/api/v1/${string}`): Promise<unknown> {
+export const apiGet = cache(async (path: `/api/v1/${string}`): Promise<unknown> => {
   const baseUrl = process.env.API_BASE_URL;
   if (!baseUrl) throw new Error("API_BASE_URL is required");
 
@@ -31,7 +32,7 @@ export async function apiGet(path: `/api/v1/${string}`): Promise<unknown> {
   if (!response.ok) throw new Error(`Backend request failed (${response.status})`);
 
   return response.json();
-}
+});
 
 export async function backendIsReachable(): Promise<boolean> {
   try {

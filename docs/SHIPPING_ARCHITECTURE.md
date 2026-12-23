@@ -5,6 +5,7 @@
 Per explicit RV Brothers business rules:
 
 - Shipping is calculated **exclusively** using configurable **weight-based slabs (`ShippingWeightSlab`)** evaluated against the **combined total shipment weight** of the order in whole grams.
+- Package dimensions are optional; when entered they must be positive. They are not used for the current shipping slab calculation.
 - **Strictly excluded**: Customer destination state, city, district, PIN code, delivery distance, courier zone, or carrier rate quotations **never** modify shipping charges.
 - **No per-item rate multiplication**: Multiple items share a single slab rate for the combined order weight.
 - **No free-shipping thresholds**: High-value orders still evaluate strictly against `ShippingWeightSlab`.

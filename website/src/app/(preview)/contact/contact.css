@@ -13,7 +13,7 @@
 .contact-methods dd { padding: 0.1rem 0 0 1.8125rem; color: var(--rv-muted); overflow-wrap: anywhere; }
 .contact-methods svg { align-self: center; color: var(--rv-secondary); }
 .contact-methods a { display: inline-flex; align-items: center; min-height: 2rem; }
-.contact-form-pane { min-width: 0; padding: clamp(1rem, 3.2vw, 2.25rem); border: 1px solid var(--rv-border); border-radius: var(--rv-radius); background: var(--rv-surface); }
+.contact-form-pane { min-width: 0; padding: clamp(1rem, 3.2vw, 2.25rem); border: 1px solid var(--rv-border); border-radius: 0.85rem; background: var(--rv-surface); box-shadow: 0 16px 44px rgb(16 43 63 / 5%); }
 .contact-form-pane > p { color: var(--rv-muted); margin: 0.45rem 0 1.1rem; }
 .enquiry-form fieldset { min-width: 0; }
 .enquiry-fields { display: grid; gap: 0.9rem 1rem; }

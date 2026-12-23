@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 type RedirectRule = { sourcePath: string; targetPath: string; statusCode: 301 | 308 };
 
 let cachedRules: { expiresAt: number; rules: RedirectRule[] } | null = null;
+let pendingRules: Promise<RedirectRule[]> | null = null;
 
 function backendBaseUrl(): string {
   return process.env.API_BASE_URL?.trim() || "http://127.0.0.1:3001";
@@ -23,6 +24,17 @@ function isSafeRedirectTarget(target: string): boolean {
 }
 
 async function fetchActiveRedirects(): Promise<RedirectRule[]> {
+  if (cachedRules && cachedRules.expiresAt > Date.now()) return cachedRules.rules;
+  if (pendingRules) return pendingRules;
+  pendingRules = refreshActiveRedirects();
+  try {
+    return await pendingRules;
+  } finally {
+    pendingRules = null;
+  }
+}
+
+async function refreshActiveRedirects(): Promise<RedirectRule[]> {
   const now = Date.now();
   if (cachedRules && cachedRules.expiresAt > now) return cachedRules.rules;
   try {

@@ -27,7 +27,7 @@ export const businessDetails = {
     name: "FMCG & Health Essentials",
     category: "Consumer products",
     description: "Everyday consumer goods and health essentials, including our own Greenbae brand and products from associated brands.",
-    image: { src: "/businesses/fmcg.png", alt: "Fresh ginger and ground ginger on a wooden board" },
+    image: { src: "/products/greenbae-veggie-vitals-pack.avif", alt: "Greenbae Veggie Vitals product packaging" },
     enquiry: { title: "Get in touch about our consumer range.", description: "Talk to us about Greenbae, other products in our portfolio, or distribution enquiries." },
   },
 } as const satisfies Record<string, DetailIntro>;

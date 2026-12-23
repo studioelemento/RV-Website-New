@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import {
   DEFAULT_GA4_EVENTS,
   type PublicWebsiteSettingsDto,
@@ -80,7 +81,8 @@ export const FALLBACK_WEBSITE_CONFIG: PublicWebsiteSettingsDto = {
   },
 };
 
-export async function getPublicWebsiteConfig(): Promise<PublicWebsiteSettingsDto> {
+// Share one fresh settings snapshot across layouts and metadata in the same render.
+export const getPublicWebsiteConfig = cache(async (): Promise<PublicWebsiteSettingsDto> => {
   try {
     const res = await fetch(`${backendBaseUrl()}/api/v1/website/config`, {
       cache: "no-store",
@@ -93,7 +95,7 @@ export async function getPublicWebsiteConfig(): Promise<PublicWebsiteSettingsDto
   } catch {
     return FALLBACK_WEBSITE_CONFIG;
   }
-}
+});
 
 export function resolveSeoPageEntry(
   config: PublicWebsiteSettingsDto,

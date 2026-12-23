@@ -13,7 +13,7 @@
 .detail-hero-description { max-width: 44ch; color: var(--rv-secondary); margin-top: 0.9rem; }
 .detail-hero-industry h1 { color: var(--rv-surface); }
 .detail-hero-industry .detail-label, .detail-hero-industry .detail-hero-description { color: var(--rv-footer-text); }
-.detail-hero-photo, .detail-photo { position: relative; overflow: hidden; aspect-ratio: 1.55; background: var(--rv-stone); }
+.detail-hero-photo, .detail-photo { position: relative; overflow: hidden; border-radius: 0.75rem; aspect-ratio: 1.55; background: var(--rv-stone); }
 .detail-hero-photo img, .detail-feature-photo img { object-fit: cover; object-position: center 60%; }
 .detail-hero-toys .detail-hero-photo img { object-position: center 48%; }
 .detail-hero figure figcaption, .detail-split figcaption, .detail-bearing figcaption { margin-top: 0.45rem; font-size: 0.8125rem; color: var(--rv-secondary); }

@@ -1,5 +1,51 @@
 # Changelog
 
+## 2026-12-23 — Mobile interaction motion
+
+- Added mobile page-entry glide, navigation entrance/exit transitions, staggered menu links, press feedback and coordinated popup entrances without changing business logic or adding dependencies.
+- Verified website lint/build, enabled and reduced-motion modes, navigation/cart controls and review form in browser.
+
+
+## 2026-12-23 — About hero imagery
+
+- Replaced the unrelated landscape with illustrative product-sourcing collaboration. Updated website/CMS defaults and legacy stock reference handling without rewriting CMS records.
+- Verified website lint, production build and desktop/mobile browser layout.
+
+
+- Added four client records and normalized the available logos by visible artwork bounds; DEEDI and OKA-Basu’s originals remain pending.
+
+- Redesigned the client section with a split composition, consistent logo stages and organisation labels.
+
+- Switched the Greenbae brand section to the Veggie Vitals primary photo.
+
+- Replaced the hero product cutout with a generated sage-toned everyday-essentials still life.
+
+- Removed the white background from the hero Veggie Vitals image and added a soft contact shadow using a separate transparent asset.
+
+- Reduced desktop side-cart width from 512px to 416px.
+
+- Replaced bright blue with deep teal across public-site accents, controls and selected states, with coordinated surface tints.
+
+- Replaced the rejected editorial design with a modern business-led visual system and relevant industrial, toy and product imagery instead of landscape hero photography.
+
+- Implemented the owner-selected Phase II Warm Editorial Luxury design language across the public website, with new compositions, typography, palette and commerce surfaces while retaining existing business behavior.
+
+- Reduced duplicate public data reads and concurrent redirect refreshes; deferred review-form JavaScript until it is opened, preserving workflow and data freshness.
+
+- Added coordinated website motion for route changes, cookie notices, menus, controls and feedback panels, respecting reduced-motion preferences.
+
+- Simplified checkout shipping presentation to the order-summary charge and removed internal weight and slab details.
+
+- Reworked public website and commerce surfaces with a coordinated visual design and reduced-motion-aware interaction transitions, preserving business workflows.
+
+- Refined the public website's editorial styling, image framing and subtle motion with reduced-motion support; existing workflows and content remain unchanged.
+
+- Made package dimensions optional for purchase readiness and storefront eligibility while retaining required positive shipment weight and validation of supplied dimensions.
+
+- Replaced Security and Taxes placeholders with read-only views of effective policy and supplier state, plus a permission-limited product tax completeness check.
+
+- Investigated local hydration warnings and reduced duplicate website settings requests within a server render. The reported root-element mismatch includes browser-injected attributes; production performance remains unbenchmarked.
+
 ## Phase 12A — 2026-12-22
 
 - Added baseline HTTP security headers across `website/next.config.ts`, `admin/next.config.ts`, and `backend/next.config.ts` (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `X-Robots-Tag: noindex, nofollow, noarchive` on admin & backend, preserving `/cms-preview/:path*` `CSP frame-ancestors 'self' <ADMIN_URL>`). Verified live across `3000`, `3001`, and `3002` with zero `X-Powered-By`.

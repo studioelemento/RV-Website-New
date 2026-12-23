@@ -1,5 +1,64 @@
 # Development status
 
+- Mobile interaction motion enhanced across page entries, navigation, buttons, submenus and popups. Existing cart close timing preserved; reduced motion verified. Website lint/build and browser interaction checks passed. Physical-device smoothness remains unmeasured.
+
+
+- About hero now uses generated business collaboration imagery. Legacy stock CMS references are mapped at render time; custom artwork preserved. Website lint/build and desktop/mobile checks passed; visual approval pending.
+
+
+- Client list expanded to eight entries in local CMS with preserved publish history. Six available logos use normalized visible bounds; DEEDI and OKA-Basu’s remain text-only pending original logo files. Desktop/mobile browser checks passed.
+
+- Homepage clients now use a teal introduction panel and consistent labelled logo cards.
+
+- Consumer-business Greenbae section now uses the Veggie Vitals primary photo.
+
+- Everyday essentials hero tile now uses a generated illustrative still life rather than the rejected product cutout.
+
+- Hero Veggie Vitals artwork now uses a transparent cutout with a soft contact shadow, saved as a separate asset.
+
+- Desktop side cart width reduced to 26rem (416px), retaining full-width behavior on narrow mobile screens.
+
+- Current visual palette uses deep teal and soft green neutrals in place of bright blue; lime remains the secondary accent. Visual approval is pending.
+
+## Modern business-led redesign — awaiting review
+
+- Replaced the rejected warm-editorial iteration with a bold modern blue/lime design and relevant business/product imagery. Browser layout and shopping-interaction checks passed, including populated checkout without order/payment submission. Owner visual approval remains pending.
+
+## Phase II visual overhaul — awaiting visual approval
+
+- Owner-selected Warm Editorial Luxury replaces the original visual language across public pages and commerce. New typography, palette, layout composition and surfaces are implemented in the scoped design system. Website lint/typecheck/build and representative browser/interaction checks passed; a populated Buy Now checkout was opened without placing an order. Owner visual review remains pending.
+
+## Website performance optimization
+
+- Added request-scoped public-read deduplication, shared in-flight redirect refreshes and on-demand review-form loading. Website lint/typecheck/build and targeted browser/redirect checks passed. Production performance remains unbenchmarked.
+
+- Shared website motion now covers route changes, cookie notices/preferences, menus and interaction feedback, with reduced-motion support and no navigation interception.
+
+## Checkout shipping presentation
+
+- Checkout displays shipping in the order summary without exposing shipment-weight and slab calculation details. Shipping calculation and eligibility remain unchanged. Populated-checkout browser verification remains pending.
+
+## Public website premium redesign — awaiting visual approval
+
+- Reworked the customer-facing header, homepage, products, tracking, cart, drawer and checkout surfaces with restrained, reduced-motion-aware transitions. Website lint, typecheck, build, representative responsive browser checks and drawer/navigation open-close checks passed. Populated-cart, checkout and tracking verification flows remain untested in this pass. See agent handover for previews.
+
+## Website visual refresh — awaiting visual approval
+
+- Refined the public website's editorial visual treatment and added restrained motion while retaining existing content and functionality. Reduced-motion preferences are respected. Desktop and mobile previews are recorded in the agent handover; owner visual review remains pending.
+
+## Weight-only purchase readiness
+
+- Positive packaged shipment weight remains mandatory for purchase activation and storefront eligibility; dimensions are optional and must be positive if entered. A matching active shipping slab and the other purchase prerequisites remain required. Targeted readiness and storefront checks passed; authenticated browser verification is pending.
+
+## Security and tax review screens
+
+- Implemented read-only, permission-checked Security and Taxes pages. Product tax completeness is limited to the first 500 products and requires product-read permission. No legal correctness is inferred from field format. Authenticated browser and role-specific verification remain pending. Catalogue baseline verification failed its one-variant-per-product assertion and needs review against current catalogue data.
+
+## Local performance and hydration investigation
+
+- Shared website settings are fetched once per server render instead of repeatedly, while preserving fresh data between requests. Local development timing improved in a small sample; production performance has not been benchmarked.
+- The reported hydration mismatch contains browser-injected attributes; confirm with browser extensions disabled. No application-wide warning suppression was added.
+
 ## Phase 12A — Final Testing, Security Review & Deployment Readiness (Complete — Ready for Developer Deployment Phase 12B)
 
 - **Overall phase status**: **Phase 12A complete. Ready for Phase 12B developer deployment (no production deployment performed).**

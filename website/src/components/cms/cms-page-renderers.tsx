@@ -126,6 +126,9 @@ const DEFAULT_ABOUT_HERO_CMS = {
 export function AboutPageCmsView({ cms }: { cms: CmsFetchResult }) {
   const orderedKeys = orderedCmsSectionKeys(cms, ABOUT_DEFAULT_ORDER);
   const hero = resolveCmsSection(cms, "hero", DEFAULT_ABOUT_HERO_CMS);
+  const heroImage = safeCmsHref(hero.data.image, aboutHero.image.src);
+  // Replace retired stock defaults while retaining custom CMS artwork.
+  const useDefaultHeroImage = [aboutHero.image.src, "/home/munnar-tea-estate.webp", "/home/munnar-hills.webp", "/businesses/industrial-fasteners.png"].includes(heroImage);
   const company = resolveCmsSection(cms, "company", DEFAULT_ABOUT_COMPANY_CMS);
   const journey = resolveCmsSection(cms, "journey", DEFAULT_ABOUT_JOURNEY_CMS);
   const leadership = resolveCmsSection(cms, "leadership", DEFAULT_ABOUT_LEADERSHIP_CMS);
@@ -144,7 +147,7 @@ export function AboutPageCmsView({ cms }: { cms: CmsFetchResult }) {
                 label={hero.data.label}
                 title={hero.data.heading}
                 description={hero.data.description}
-                image={{ src: safeCmsHref(hero.data.image, aboutHero.image.src), alt: hero.data.alt }}
+                image={useDefaultHeroImage ? aboutHero.image : { src: heroImage, alt: hero.data.alt }}
               />
             ) : null;
           case "company":

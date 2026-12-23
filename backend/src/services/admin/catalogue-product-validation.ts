@@ -81,16 +81,8 @@ export function evaluatePurchaseReadiness(input: {
       reasons.push(`SKU ${v.sku || "(unnamed)"} has zero stock and backorders disabled.`);
     }
     const wg = parseNonNegativeDecimal(v.weightGrams, false);
-    const l = parseNonNegativeDecimal(v.lengthMm, false);
-    const w = parseNonNegativeDecimal(v.widthMm, false);
-    const h = parseNonNegativeDecimal(v.heightMm, false);
-    if (
-      wg === null || Number.isNaN(wg) ||
-      l === null || Number.isNaN(l) ||
-      w === null || Number.isNaN(w) ||
-      h === null || Number.isNaN(h)
-    ) {
-      reasons.push(`SKU ${v.sku || "(unnamed)"} requires positive weight (g) and package dimensions (mm).`);
+    if (wg === null || Number.isNaN(wg)) {
+      reasons.push(`SKU ${v.sku || "(unnamed)"} requires a positive packaged shipment weight (g).`);
     }
   }
 

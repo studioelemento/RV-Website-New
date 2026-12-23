@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { CmsPageSlug, PublicCmsPageDto } from "@shared/cms";
 
 function backendBaseUrl(): string {
@@ -33,7 +34,7 @@ function isValidPublicCmsPage(value: unknown): value is PublicCmsPageDto {
  * - `not_seeded`: backend returned 404 (initial CMS content has not been seeded yet).
  * - `unavailable`: network error, 5xx/4xx error, or malformed response payload.
  */
-export async function getPublishedCmsPage(slug: CmsPageSlug): Promise<CmsFetchResult> {
+export const getPublishedCmsPage = cache(async (slug: CmsPageSlug): Promise<CmsFetchResult> => {
   try {
     const res = await fetch(`${backendBaseUrl()}/api/v1/cms/${encodeURIComponent(slug)}`, {
       cache: "no-store",
@@ -49,7 +50,7 @@ export async function getPublishedCmsPage(slug: CmsPageSlug): Promise<CmsFetchRe
   } catch {
     return { status: "unavailable", reason: "network" };
   }
-}
+});
 
 export async function getPreviewCmsPage(token: string): Promise<PublicCmsPageDto | null> {
   try {

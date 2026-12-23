@@ -38,7 +38,7 @@ export const businessPortfolio: readonly BusinessProfile[] = [
     category: "Consumer products",
     name: "FMCG & Health Essentials",
     description: "Our consumer goods business includes Greenbae, our own health essentials brand, and products from associated brands such as MICAE. We focus on product quality and on serving customers through a carefully selected range.",
-    image: { src: "/businesses/fmcg.png", alt: "Fresh and ground ginger arranged on a wooden board" },
+    image: { src: "/products/greenbae-veggie-vitals-pack.avif", alt: "Greenbae Veggie Vitals product packaging" },
     offerings: [
       { label: "Greenbae", description: "Our own range includes Greenbae Nutri Mix and Greenbae Veggie Vitals." },
       { label: "Associated products", description: "The consumer portfolio also includes MICAE Ginger Can and Hairoca Pure Ayurvedic Hair Oil." },

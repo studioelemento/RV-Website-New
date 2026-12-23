@@ -87,8 +87,8 @@ export const DEFAULT_CONSUMER_DETAIL_CMS: ConsumerDetailCmsData = {
   greenbaeLabel: "Our own brand",
   greenbaeHeading: "Greenbae",
   greenbae: consumerDetails.greenbae,
-  greenbaeImage: "/products/greenbae-veggie-vitals.png",
-  greenbaeImageAlt: "Original Greenbae Veggie Vitals packaging",
+  greenbaeImage: "/products/greenbae-veggie-vitals-pack.avif",
+  greenbaeImageAlt: "Greenbae Veggie Vitals primary product photo",
   associatedHeading: "Associated brands and products",
   associated: consumerDetails.associated.map((a) => ({ ...a })),
   productsHeading: "Our Products",
@@ -186,7 +186,10 @@ export async function ConsumerContent({ cms = DEFAULT_CONSUMER_DETAIL_CMS }: { c
   const consumerProducts = catalogue.available
     ? { ...catalogue, products: catalogue.products.filter((product) => product.categories.some((category) => category.slug === "fmcg")) }
     : catalogue;
-  const gbSrc = safeCmsHref(cms.greenbaeImage, "/products/greenbae-veggie-vitals.png");
+  const configuredImage = safeCmsHref(cms.greenbaeImage, "/products/greenbae-veggie-vitals-pack.avif");
+  const gbSrc = configuredImage === "/products/greenbae-veggie-vitals.png"
+    ? "/products/greenbae-veggie-vitals-pack.avif"
+    : configuredImage;
   const associated = Array.isArray(cms.associated) ? cms.associated : DEFAULT_CONSUMER_DETAIL_CMS.associated;
   return (
     <>
@@ -204,7 +207,7 @@ export async function ConsumerContent({ cms = DEFAULT_CONSUMER_DETAIL_CMS }: { c
             <p>{cms.greenbae}</p>
           </div>
           <div className="detail-photo detail-brand-photo">
-            <Image src={gbSrc} alt={cms.greenbaeImageAlt} fill sizes="(min-width: 1440px) 530px, (min-width: 768px) 42vw, 92vw" unoptimized={cmsImageUnoptimized(gbSrc)} />
+            <Image src={gbSrc} alt={gbSrc === "/products/greenbae-veggie-vitals-pack.avif" ? "Greenbae Veggie Vitals primary product photo" : cms.greenbaeImageAlt} fill sizes="(min-width: 1440px) 530px, (min-width: 768px) 42vw, 92vw" unoptimized={cmsImageUnoptimized(gbSrc)} />
           </div>
         </Container>
       </Section>

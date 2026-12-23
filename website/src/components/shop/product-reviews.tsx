@@ -6,7 +6,11 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/actions";
 import type { CatalogueReviewsPage, ProductRatingSummary } from "@/lib/catalogue-product";
 import type { CaptchaClientConfig } from "@/lib/review-preview";
-import { ProductReviewForm } from "./product-review-form";
+import dynamic from "next/dynamic";
+
+const ProductReviewForm = dynamic(() => import("./product-review-form").then((module) => module.ProductReviewForm), {
+  loading: () => <p role="status">Loading review form…</p>,
+});
 
 type ReviewSortValue = "newest" | "highest" | "lowest";
 

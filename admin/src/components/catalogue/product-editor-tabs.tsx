@@ -1596,7 +1596,7 @@ export function ProductVariationsTab({
             <div className="admin-form-grid-3">
               <AdminNumberInput
                 id="var-drawer-l"
-                label="Length (mm)"
+                label="Length (mm, optional)"
                 step="0.01"
                 value={editingVariant.lengthMm}
                 onChange={(e) =>
@@ -1609,7 +1609,7 @@ export function ProductVariationsTab({
               />
               <AdminNumberInput
                 id="var-drawer-w"
-                label="Width (mm)"
+                label="Width (mm, optional)"
                 step="0.01"
                 value={editingVariant.widthMm}
                 onChange={(e) =>
@@ -1622,7 +1622,7 @@ export function ProductVariationsTab({
               />
               <AdminNumberInput
                 id="var-drawer-h"
-                label="Height (mm)"
+                label="Height (mm, optional)"
                 step="0.01"
                 value={editingVariant.heightMm}
                 onChange={(e) =>
@@ -1668,7 +1668,7 @@ export function ProductShippingTab({ form, setForm }: Omit<TabProps, "canUploadM
   return (
     <AdminSectionPanel
       title="Packaged Weight & Dimensions"
-      description="RV Brothers uses exclusively weight-based India shipping slabs summed across ordered SKUs (no zone, distance, or courier-rate overrides). Enter actual packaged shipment weight in grams, not just net product contents."
+      description="Shipping uses weight-based slabs. Enter the actual packaged shipment weight in grams; dimensions are optional."
     >
       <div style={{ display: "grid", gap: "0.85rem" }}>
         {form.variants.map((v, idx) => (
@@ -1704,7 +1704,7 @@ export function ProductShippingTab({ form, setForm }: Omit<TabProps, "canUploadM
               <div className="admin-form-grid-3">
                 <AdminNumberInput
                   id={`ship-len-${idx}`}
-                  label="Length (mm)"
+                  label="Length (mm, optional)"
                   step="0.01"
                   min="0"
                   value={v.lengthMm}
@@ -1718,7 +1718,7 @@ export function ProductShippingTab({ form, setForm }: Omit<TabProps, "canUploadM
                 />
                 <AdminNumberInput
                   id={`ship-wid-${idx}`}
-                  label="Width (mm)"
+                  label="Width (mm, optional)"
                   step="0.01"
                   min="0"
                   value={v.widthMm}
@@ -1732,7 +1732,7 @@ export function ProductShippingTab({ form, setForm }: Omit<TabProps, "canUploadM
                 />
                 <AdminNumberInput
                   id={`ship-hei-${idx}`}
-                  label="Height (mm)"
+                  label="Height (mm, optional)"
                   step="0.01"
                   min="0"
                   value={v.heightMm}

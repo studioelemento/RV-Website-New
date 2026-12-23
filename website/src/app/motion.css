@@ -1,0 +1,68 @@
+:root { --rv-motion-ease: cubic-bezier(.22,.8,.25,1); }
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, a, input, select, textarea) { transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 220ms ease, transform 180ms var(--rv-motion-ease); }
+  :where(button:not(:disabled), a):active { transform: translateY(1px); }
+  .header-product-panel:not([hidden]), .header-search-panel:not([hidden]) { animation: rv-motion-panel 240ms var(--rv-motion-ease) both; }
+  [role="dialog"][aria-label="Cookie consent"], [role="dialog"][aria-labelledby="cookie-consent-title"] { animation: rv-motion-panel 320ms var(--rv-motion-ease) both; }
+  .cookie-notice { animation: rv-motion-panel 320ms var(--rv-motion-ease) both; }
+  .cookie-preferences { animation: rv-motion-fade 220ms ease both; }
+  .cookie-preferences > div { animation: rv-motion-panel 280ms var(--rv-motion-ease) both; }
+  .co-coupon-panel, .co-validated-card, .enquiry-feedback, .pdp-review-form-panel { animation: rv-motion-panel 240ms var(--rv-motion-ease) both; }
+  dialog[open]::backdrop { animation: rv-motion-fade 240ms ease both; }
+  @keyframes rv-motion-panel { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes rv-motion-fade { from { opacity: 0; } to { opacity: 1; } }
+}
+/* Mobile motion uses transforms and opacity; no navigation or form delays. */
+@media (max-width: 48rem) and (prefers-reduced-motion: no-preference) {
+  .rv-v2.rv-v2 :is(button:not(:disabled), .rv-button, .cart-primary-btn, .cart-secondary-btn):active {
+    scale: .97;
+  }
+  .rv-v2.rv-v2 :is(button, .rv-button, .cart-primary-btn, .cart-secondary-btn) {
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 220ms ease, transform 180ms var(--rv-motion-ease), scale 160ms var(--rv-motion-ease);
+  }
+  .rv-v2.rv-v2 .mobile-drawer[open] {
+    animation: rv-mobile-drawer 300ms var(--rv-motion-ease) both;
+  }
+  .rv-v2.rv-v2 .mobile-drawer[open] .drawer-links > li {
+    animation: rv-motion-panel 300ms var(--rv-motion-ease) both;
+  }
+  .rv-v2.rv-v2 .mobile-drawer[open] .drawer-links > li:nth-child(2) { animation-delay: 25ms; }
+  .rv-v2.rv-v2 .mobile-drawer[open] .drawer-links > li:nth-child(3) { animation-delay: 50ms; }
+  .rv-v2.rv-v2 .mobile-drawer[open] .drawer-links > li:nth-child(n+4) { animation-delay: 75ms; }
+  .rv-v2.rv-v2 :is(.drawer-businesses, .drawer-product-links):not([hidden]) {
+    animation: rv-motion-panel 220ms var(--rv-motion-ease) both;
+  }
+  .rv-v2.rv-v2 .drawer-business-toggle svg { transition: transform 220ms var(--rv-motion-ease); }
+  .rv-v2.rv-v2 .cart-drawer-panel { transition: transform 260ms var(--rv-motion-ease); }
+  .rv-v2.rv-v2 :is(.cookie-notice, .cookie-preferences > div, .cart-confirm[open]) {
+    animation: rv-mobile-sheet 300ms var(--rv-motion-ease) both;
+  }
+  .rv-v2.rv-v2 :is(.header-search-panel, .header-product-panel):not([hidden]) {
+    animation: rv-motion-panel 260ms var(--rv-motion-ease) both;
+  }
+  @keyframes rv-mobile-drawer { from { opacity: .6; translate: 32px 0; } to { opacity: 1; translate: 0 0; } }
+  @keyframes rv-mobile-sheet { from { opacity: 0; translate: 0 24px; scale: .985; } to { opacity: 1; translate: 0 0; scale: 1; } }
+
+  /* Supporting browsers keep native dialogs painted during their exit.
+     Others retain immediate native dismissal and the opening animation. */
+  @supports (transition-behavior: allow-discrete) {
+    .rv-v2.rv-v2 .mobile-drawer {
+      animation: none;
+      translate: 100% 0;
+      opacity: 0;
+      transition: translate 280ms var(--rv-motion-ease), opacity 200ms ease, display 280ms allow-discrete, overlay 280ms allow-discrete;
+    }
+    .rv-v2.rv-v2 .mobile-drawer[open] { animation: none; translate: 0 0; opacity: 1; }
+    .rv-v2.rv-v2 .mobile-drawer::backdrop {
+      animation: none;
+      opacity: 0;
+      transition: opacity 280ms ease, display 280ms allow-discrete, overlay 280ms allow-discrete;
+    }
+    .rv-v2.rv-v2 .mobile-drawer[open]::backdrop { animation: none; opacity: 1; }
+    @starting-style {
+      .rv-v2.rv-v2 .mobile-drawer[open] { translate: 100% 0; opacity: 0; }
+      .rv-v2.rv-v2 .mobile-drawer[open]::backdrop { opacity: 0; }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

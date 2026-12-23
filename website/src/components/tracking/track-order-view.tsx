@@ -105,7 +105,7 @@ export function TrackOrderView() {
   const latestShipment = order?.shipments?.[0] ?? null;
 
   return (
-    <div style={{ maxWidth: "46rem", margin: "0 auto", background: "#FFFFFF", border: "1px solid #E2E6E8", borderRadius: "1rem", padding: "2rem" }}>
+    <div className="tracking-card">
       {error && (
         <div role="alert" style={{ marginBottom: "1rem", borderRadius: "0.5rem", border: "1px solid #FECACA", background: "#FEF2F2", padding: "0.75rem 1rem", fontSize: "0.875rem", color: "#991B1B" }}>
           {error}

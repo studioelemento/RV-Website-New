@@ -1,14 +1,14 @@
 export const homeHero = {
   title: ["Diverse businesses.", "Shared values.", "Lasting impact."],
   description: "A family-run business consortium serving communities and industry through fasteners and bearings, educational toys, and health essentials.",
-  image: "/home/munnar-hills.webp",
-  alt: "Misty hills and tea terraces in Munnar, Kerala",
+  image: "/businesses/industrial-fasteners.png",
+  alt: "Stainless steel fasteners supplied by the industrial business division",
 } as const;
 
 export const homeBusinesses = [
   { title: "Industrial Fasteners & Bearings", description: "Stainless steel fasteners and bearings for industrial supply needs.", image: "/businesses/industrial-fasteners.png", alt: "Stainless steel bolts and hex nuts", href: "/businesses/industrial-fasteners-bearings" },
   { title: "Educational Toys", description: "Learning through play, with a focus on educational toys made in India.", image: "/businesses/educational-toys.png", alt: "Colourful puzzles, blocks and wooden learning toys", href: "/businesses/educational-toys" },
-  { title: "FMCG & Health Essentials", description: "Everyday consumer goods and health essentials from Greenbae and associated brands.", image: "/businesses/fmcg.png", alt: "Fresh ginger and ground ginger on a wooden board", href: "/businesses/fmcg-health-essentials" },
+  { title: "FMCG & Health Essentials", description: "Everyday consumer goods and health essentials from Greenbae and associated brands.", image: "/products/greenbae-veggie-vitals-pack.avif", alt: "Greenbae Veggie Vitals product packaging", href: "/businesses/fmcg-health-essentials" },
 ] as const;
 
 export const companyStory = {
@@ -33,6 +33,10 @@ export const homeClients = [
   { name: "Kerala State Electricity Board", image: "/clients/kseb.png" },
   { name: "Ministry of Women and Child Development", image: "/clients/ministry-of-women-and-child-development.jpg" },
   { name: "Indian Space Research Organisation", image: "/clients/isro.png" },
+  { name: "DEEDI", image: "" },
+  { name: "EVM", image: "/clients/evm-source.jpg" },
+  { name: "Family Plastics", image: "/clients/family-plastics-source.png" },
+  { name: "OKA-Basu’s Metal Technologies", image: "" },
 ] as const;
 
 export const homeArticles = [
