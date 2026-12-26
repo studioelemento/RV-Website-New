@@ -239,21 +239,21 @@ Keep the shared files, Next configuration, runtime dependencies and website `pub
 The existing local scripts are not suitable to copy blindly into managed hosting. If Hostinger exposes a custom startup command **and it runs from the repository root**, these commands avoid the local port scripts:
 
 ```sh
-# Backend app only
-node node_modules/next/dist/bin/next start backend --hostname 0.0.0.0 --port "${PORT:-3000}"
+# Backend app only; npm selects this workspace's installed Next.js
+npm exec --workspace backend -- next start --hostname 0.0.0.0 --port "${PORT:-3000}"
 ```
 
 ```sh
 # Admin app only
-node node_modules/next/dist/bin/next start admin --hostname 0.0.0.0 --port "${PORT:-3000}"
+npm exec --workspace admin -- next start --hostname 0.0.0.0 --port "${PORT:-3000}"
 ```
 
 ```sh
 # Website app only
-node node_modules/next/dist/bin/next start website --hostname 0.0.0.0 --port "${PORT:-3000}"
+npm exec --workspace website -- next start --hostname 0.0.0.0 --port "${PORT:-3000}"
 ```
 
-These are Linux hosting commands, not Windows PowerShell commands. Each separate managed app uses its own platform port; visitors use HTTPS without `:3000`, `:3001` or `:3002`. Hostinger's troubleshooting guide expects port 3000; confirm any supplied `PORT` with their panel/support. [Hostinger build and port troubleshooting](https://www.hostinger.com/support/fix-failed-to-build-application-error-hostinger-node-js/).
+These are Linux hosting commands, not Windows PowerShell commands. npm runs Next.js in the selected workspace, so this works whether dependencies are hoisted or installed inside that workspace. Use the existing installed package; do not approve downloading a missing runtime package during startup. [npm workspace execution](https://docs.npmjs.com/cli/v11/commands/npm-exec/). Each separate managed app uses its own platform port; visitors use HTTPS without `:3000`, `:3001` or `:3002`. Hostinger's troubleshooting guide expects port 3000; confirm any supplied `PORT` with their panel/support. [Hostinger build and port troubleshooting](https://www.hostinger.com/support/fix-failed-to-build-application-error-hostinger-node-js/).
 
 If the Next.js preset manages startup automatically, confirm that it starts the selected workspace, rather than the root project. If the screen asks for a JavaScript entry file, do not invent `server.js`: this repository does not currently build a standalone server. Resolve the preset/entry arrangement on staging with the developer and Hostinger.
 
@@ -426,4 +426,4 @@ If something fails, pause the rollout. Restore a known-good code deployment usin
 | Cron says module/config not found | Check `current` deployment path, working directory, `tsx`, generated client, explicit environment file and Node version. |
 | The app works locally but not on Hostinger | Read build and application logs; reproduce with `NODE_ENV=production` on staging. Do not disable production safeguards. |
 
-Developer references: [technical deployment runbook](HOSTINGER_DEPLOYMENT_RUNBOOK.md), [scheduled-task reference](HOSTINGER_CRON_CONFIGURATION.md), [Capacitor implementation](CAPACITOR_ADMIN_APP.md).
+Developer references: [technical deployment runbook](HOSTINGER_DEPLOYMENT_RUNBOOK.md), [scheduled-task reference](HOSTINGER_CRON_CONFIGURATION.md), [Capacitor implementation](CAPACITOR_ADMIN_APP.md), [27 December dependency security update](DEPENDENCY_SECURITY_UPDATE.md).

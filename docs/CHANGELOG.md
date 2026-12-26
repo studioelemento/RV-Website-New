@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 — Dependency vulnerability remediation
+
+- Pinned patched Next.js/eslint-config-next 16.5.3 in all web workspaces and Nodemailer 11.4.0 in backend; overrode only Prisma 7.10.1's mysql2 dependency to 3.27.0, preserving Prisma/schema/runtime adapter and existing workflows. Updated root lockfile.
+- Added mailer compatibility verification and passed web lint/types/builds, recovery/mobile checks, Capacitor checks and isolated production browser/API smoke tests. All three independent npm audits report zero known vulnerabilities. Documented Hostinger rebuild/rescan steps and workspace-safe startup commands; no production deployment performed.
+
 ## 2026-12-26 — Simple-English hosting and app release manuals
 
 - Added detailed Hostinger Cloud and Capacitor Android go-live guides with owner/developer steps, configuration tables, data/media/key preservation, email/password recovery, ten cron jobs, FCM, signed APK/AAB distribution, testing, update and rollback instructions.

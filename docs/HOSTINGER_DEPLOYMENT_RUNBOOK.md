@@ -205,8 +205,8 @@ DROP DATABASE IF EXISTS `rvbrothers_phase10b_verify`;
 DROP DATABASE IF EXISTS `rvbrothers_phase11b_verify`;
 ```
 
-## 9. Known Advisory Note (`mysql2` via `prisma` CLI)
+## 9. Dependency security remediation (27 December 2026)
 
-- `npm audit` reports a high transitive advisory for `mysql2 <=3.24.6` (`GHSA-f763-mv98-7rv9`) nested exclusively inside the dev/CLI dependency `prisma@7.10.1` (`@rv-brothers/backend -> prisma@7.10.1 -> mysql2@3.24.4`).
-- The runtime application uses `@prisma/adapter-mariadb`, **not** `mysql2`.
-- Do **not** run `npm audit fix --force` (it downgrades Prisma to `6.19.3`, a breaking change). Upgrade `prisma` when a patched `7.x` release ships.
+- Next.js and matching lint configuration are now **16.5.3** in all three web workspaces; backend Nodemailer is **11.4.0**. A scoped root npm override installs **mysql2 3.27.0** under Prisma 7.10.1, replacing the previously flagged 3.24.4 without downgrading Prisma or changing the runtime MariaDB adapter.
+- Root, Capacitor and older native app npm audits report **zero known vulnerabilities** at verification time. Lint/typechecks, production builds, mailer/authentication checks and isolated browser smoke checks passed. See the [security update and deployment instructions](DEPENDENCY_SECURITY_UPDATE.md).
+- Deploy the updated lockfile and rebuild **backend, admin and website**, then rescan the actual Hostinger deployment. No live deployment/rescan was performed by this local fix. Do not use `npm audit fix --force` or suppress advisories as a replacement for reviewed updates.
