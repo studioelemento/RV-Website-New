@@ -1,4 +1,5 @@
 import { maxEnquiryBodyBytes } from "@shared/enquiries";
+import { publicSiteEnabled } from "@shared/production-features";
 import { readBoundedJson } from "@shared/http-json";
 import { enquiryRateLimit } from "@/security/enquiry-rate-limit";
 import { failure, success } from "@/http/responses";
@@ -8,7 +9,7 @@ import { submitEnquiry } from "@/services/enquiries";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  if (process.env.NODE_ENV !== "development" && process.env.ENABLE_ENQUIRY_PREVIEW !== "true") {
+  if (!publicSiteEnabled() && process.env.NODE_ENV !== "development" && process.env.ENABLE_ENQUIRY_PREVIEW !== "true") {
     return failure(404, "NOT_FOUND", "Resource not found.");
   }
 

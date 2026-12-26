@@ -1,12 +1,13 @@
 import "server-only";
+import { commerceEnabled } from "@shared/production-features";
 
 export function cartFunctionalityEnabled(): boolean {
-  return process.env.NODE_ENV === "development"
+  return commerceEnabled() || process.env.NODE_ENV === "development"
     || (process.env.ENABLE_SITE_PREVIEW === "true" && process.env.ENABLE_CART_PREVIEW === "true");
 }
 
 export function checkoutFunctionalityEnabled(): boolean {
-  return process.env.NODE_ENV === "development"
+  return commerceEnabled() || process.env.NODE_ENV === "development"
     || (
       process.env.ENABLE_SITE_PREVIEW === "true"
       && process.env.ENABLE_CART_PREVIEW === "true"
@@ -15,7 +16,7 @@ export function checkoutFunctionalityEnabled(): boolean {
 }
 
 export function orderFunctionalityEnabled(): boolean {
-  return process.env.NODE_ENV === "development"
+  return commerceEnabled() || process.env.NODE_ENV === "development"
     || (
       process.env.ENABLE_SITE_PREVIEW === "true"
       && process.env.ENABLE_CART_PREVIEW === "true"

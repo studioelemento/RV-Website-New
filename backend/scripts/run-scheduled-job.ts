@@ -17,7 +17,7 @@ async function main() {
   const db = getPrisma();
   try {
     const res = await runScheduledJob(jobName, db);
-    console.log(JSON.stringify({ jobName, ...res }));
+    console.log(JSON.stringify({ jobName, status: res.status, summary: res.summary }));
     if (!res.ok) process.exit(1);
   } finally {
     await db.$disconnect();
@@ -25,6 +25,7 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("Scheduled job failed:", err instanceof Error ? err.message : err);
+  const code = err && typeof err.code === "string" && /^P\d{4}$/.test(err.code) ? err.code : "UNKNOWN";
+  console.error("Scheduled job failed:", code);
   process.exit(1);
 });

@@ -1,11 +1,12 @@
 import "server-only";
+import { publicSiteEnabled } from "@shared/production-features";
 import { cache } from "react";
 import type { PublicPolicyDocument } from "@shared/policies";
 import { apiGetResult } from "./api";
 
 export function policiesFunctionalityEnabled(): boolean {
   return (
-    process.env.NODE_ENV === "development"
+    publicSiteEnabled() || process.env.NODE_ENV === "development"
     || process.env.ENABLE_SITE_PREVIEW === "true"
     || process.env.ENABLE_POLICY_PREVIEW === "true"
   );

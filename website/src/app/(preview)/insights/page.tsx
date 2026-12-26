@@ -9,6 +9,7 @@ import {
   insightsFunctionalityEnabled,
 } from "@/lib/articles";
 import { requireSitePreview } from "@/lib/preview";
+import { isSitePubliclyIndexable } from "@/lib/seo";
 
 type InsightsPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -48,7 +49,7 @@ export async function generateMetadata({ searchParams }: InsightsPageProps): Pro
       || singleParam(params.q)
       || parsePage(singleParam(params.page)) > 1,
   );
-  const previewNoIndex = process.env.NODE_ENV !== "production" || process.env.ENABLE_SITE_PREVIEW === "true";
+  const previewNoIndex = !isSitePubliclyIndexable();
 
   return {
     title: "Insights | RV Brothers Business Consortium",

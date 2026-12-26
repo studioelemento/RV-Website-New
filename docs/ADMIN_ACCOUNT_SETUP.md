@@ -4,7 +4,7 @@ No administrator accounts are auto-seeded during database migrations or applicat
 
 ## Prerequisites
 
-1. Local MySQL `rvbrothers` database is running and all migrations in the intended release are applied (`npm run prisma:status`); the current release has 21 migration folders.
+1. Local MySQL `rvbrothers` database is running and all migrations in the intended release are applied (`npm run prisma:status`); the current release has 22 migration folders.
 2. `backend/.env` has valid local database connectivity (`DATABASE_URL` pointing to `localhost` / `127.0.0.1`).
 
 For hosting, start with [Hostinger Cloud: step by step](HOSTINGER_CLOUD_STEP_BY_STEP.md). This CLI is deliberately interactive and loopback-only. Restoring an existing owner account does not require creating a second one, and ordinary managed hosting SSH does not guarantee npm access.

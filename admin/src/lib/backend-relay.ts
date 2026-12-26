@@ -1,4 +1,5 @@
 import "server-only";
+import { productionAdminEnabled } from "@shared/production-features";
 import { cookies } from "next/headers";
 import {
   adminChallengeCookieName,
@@ -17,7 +18,7 @@ function adminOrigin(): string {
 }
 
 export function adminFeaturesEnabled(): boolean {
-  return process.env.NODE_ENV === "development" || process.env.ENABLE_ADMIN_PREVIEW === "true";
+  return productionAdminEnabled() || process.env.NODE_ENV === "development" || process.env.ENABLE_ADMIN_PREVIEW === "true";
 }
 
 export function adminCookieOptions(maxAgeSeconds: number) {

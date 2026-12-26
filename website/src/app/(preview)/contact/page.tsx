@@ -9,6 +9,7 @@ import { contactDetails } from "@/content/contact";
 import { enquiryPreviewEnabled } from "@/lib/enquiry-preview";
 import { getCatalogue, isValidProductSlug } from "@/lib/catalogue";
 import { requireSitePreview } from "@/lib/preview";
+import { pageRobots } from "@/lib/seo";
 import { getPublicWebsiteConfig, resolveSeoPageEntry } from "@/lib/website-config";
 import "./contact.css";
 
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: entry?.seoTitle || `Contact Us | ${cfg.websiteDisplayName}`,
     description: entry?.metaDescription || "Contact RV Brothers Business Consortium for business enquiries, distribution, partnerships, and product support.",
-    robots: entry?.noIndex ? { index: false, follow: false } : undefined,
+    robots: pageRobots(entry?.noIndex),
   };
 }
 

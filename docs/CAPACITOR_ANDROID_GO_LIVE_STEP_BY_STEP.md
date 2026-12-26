@@ -34,7 +34,7 @@ Check these on a normal internet connection:
 - `https://rvbrothers.in` opens securely.
 - `https://api.rvbrothers.in/api/v1/health` responds successfully.
 - `https://admin.rvbrothers.in/login` opens and the owner can sign in.
-- The backend database has the release's migrations. At the time of writing there are 21, including the existing Android-admin migration.
+- The backend database has the release's migrations. At the time of writing there are 22, including Android administration and the one-time catalogue receipt. See [catalogue initialization](ONE_TIME_CATALOGUE_INITIALIZATION.md) when creating a fresh catalogue; do not re-seed an existing live database.
 - Admin password recovery sends mail to the intended owner mailbox and uses the live admin domain.
 - The backend mobile API is enabled, with its normal authentication and permission checks intact.
 

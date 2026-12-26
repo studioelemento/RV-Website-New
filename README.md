@@ -15,9 +15,11 @@ The stack uses React, Next.js App Router, TypeScript, Node.js, Tailwind CSS, Pri
 
 ## Deployment guides
 
-Start with the [Hostinger Cloud guide in simple English](docs/HOSTINGER_CLOUD_STEP_BY_STEP.md). Then use the [Capacitor Android release guide](docs/CAPACITOR_ANDROID_GO_LIVE_STEP_BY_STEP.md) to configure the live backend, build/sign the app and distribute it to staff or through Google Play. The guides cover backups, data migration, email/push schedules, testing, updates and recovery.
+For a fresh catalogue, use [one-time product/review initialization](docs/ONE_TIME_CATALOGUE_INITIALIZATION.md). The private local snapshot preserves the current 4 products, 5 variants and 79 reviews. `npm run db:initialize` applies migrations and runs the guarded seed once per database; the private transfer file must be supplied separately from Git. Existing catalogues are not overwritten.
 
-The current source still needs the production gate/startup checks identified in the Hostinger guide. These documents do not mean hosting deployment or a production app release has been completed.
+Start with the [Hostinger release setup](docs/HOSTINGER_RELEASE_SETUP.md) and [full Hostinger Cloud guide](docs/HOSTINGER_CLOUD_STEP_BY_STEP.md). Then use the [Capacitor Android release guide](docs/CAPACITOR_ANDROID_GO_LIVE_STEP_BY_STEP.md) to configure the live backend, build/sign the app and distribute it to staff or through Google Play. The guides cover backups, data migration, email/push schedules, testing, updates and recovery.
+
+The Hostinger guide covers the new production settings, managed startup entry and guarded setup commands. Verify the hosted database and private file access before the first import.
 
 ## Local setup
 
@@ -43,7 +45,7 @@ Use a migration account with the privileges needed to apply the reviewed SQL and
 
 Edit `backend/.env` and set `DATABASE_URL` to `mysql://rvbrothers_dev:ENCODED_PASSWORD@localhost:3306/rvbrothers`. Percent-encode reserved characters in the username or password. Leave `API_BASE_URL=http://localhost:3001` in `website/.env.local` for the default setup. Restart the applications after changing their environments. For production, inject secrets and runtime environment values through the host.
 
-The local npm scripts pass ports 3000 and 3001 directly to Next.js. The `PORT` template entry records the backend default for hosting, where the startup command can use the host-provided port. Keep database credentials in the backend environment. For a remote MySQL instance that requires TLS, append `?sslaccept=strict` to enable certificate-verified TLS using Node.js trust roots.
+Local development uses ports 3000, 3001 and 3002. Production starts use the assigned `PORT`, defaulting to 3000 for each separate app. The root `npm start` selects the workspace using `RVB_APP`. Keep database credentials in the backend environment. For a remote MySQL instance that requires TLS, append `?sslaccept=strict` to enable certificate-verified TLS using Node.js trust roots.
 
 Use `npm run prisma:deploy` with the migration account against the intended local development database, then run `npm run prisma:status`. The Phase 3D migration creates the enquiry tables. See the [database architecture](docs/DATABASE_ARCHITECTURE.md).
 

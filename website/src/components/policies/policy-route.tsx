@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Container, Section } from "@/components/ui/layout";
 import { getPolicyBySlug, policiesFunctionalityEnabled } from "@/lib/policies";
 import { requireSitePreview } from "@/lib/preview";
+import { isSitePubliclyIndexable } from "@/lib/seo";
 import { PolicyPageView } from "./policy-page-view";
 
 export async function buildPolicyMetadata(slug: string): Promise<Metadata> {
@@ -15,10 +16,7 @@ export async function buildPolicyMetadata(slug: string): Promise<Metadata> {
     return { robots: { index: false, follow: false } };
   }
   const { policy } = result;
-  const previewNoIndex =
-    process.env.NODE_ENV !== "production"
-    || process.env.ENABLE_SITE_PREVIEW === "true"
-    || policy.isPreviewDraft;
+  const previewNoIndex = !isSitePubliclyIndexable() || policy.isPreviewDraft;
 
   return {
     title: policy.seoTitle,

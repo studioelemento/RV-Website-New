@@ -31,7 +31,7 @@ No schema migration, production configuration change, new feature, signing-key c
 - Isolated local production browser checks passed for homepage, contact, admin login, password recovery and Capacitor demo. The patched backend served catalogue/database reads and retained mobile unauthenticated/browser-Origin rejection. The development-only database-health endpoint correctly remained unavailable in production. Only temporary process settings enabled the existing staging gates; no `.env` file or public production gate was changed.
 - Existing backend invoice/media filesystem tracing warnings and Vite's ignored `use client` directives remain build warnings. These are separate from the dependency advisories.
 
-The test helper resolved Next.js from each workspace. npm may install it inside the workspace rather than at the repository root; hosting commands must not assume `node_modules/next` is always hoisted there.
+The test helper resolved Next.js from each workspace. The current `hostinger.cjs` entry also resolves Next.js from the selected workspace. See [current deployment settings](HOSTINGER_RELEASE_SETUP.md).
 
 The initial local Vite build encountered sandbox filesystem access denial; the same build passed with normal filesystem permissions. A running development process also prevented cleanup of a retired SWC binary directory during installation; the installed package tree and production builds use 16.5.3. Do not copy development `node_modules` or caches to the server.
 

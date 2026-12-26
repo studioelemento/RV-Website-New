@@ -1,5 +1,34 @@
 # Development Agent Handover
 
+## Hostinger deployment manual (2026-12-27)
+
+- Created `output/pdf/RV_Brothers_Hostinger_Deployment.pdf` from the current release, Cloud and Android instructions. Checked all 19 rendered pages, text bounds, navigation and selected commands. Pages 3 and 8 cover the hosted database checks and build selection. The hosted database, authenticated catalogue and final domains still require live verification.
+
+## Hostinger deployment fixes — locally verified (2026-12-27)
+
+- Added root hostinger.cjs to select the app with RVB_APP and use the assigned port. Added independent workspace builds and backend verification, migration and setup builds. Prisma and tsx are backend dependencies. The new preflight checks target name, migration history, catalogue occupancy and private snapshot access before migrations. Verification reads the actual admin list and inventory queries and reports totals only.
+- Production access uses ENABLE_PUBLIC_SITE, ENABLE_ADMIN and separate ENABLE_COMMERCE. Indexing requires explicit approval and a final HTTPS domain. Development and restricted preview routes retain their guards. Scheduled task errors use safe codes.
+- Passed lint, type checks, three production builds, seven initializer tests, local 22-migration status, lockfile check, zero npm audit findings and production HTTP checks with preview switches off. Confirmed the real local 4/5/79 counts, wrong-target refusal, existing-catalogue refusal, and a full build:backend:setup repeat against the fictional verification database with a missing file. It returned ALREADY_INITIALIZED and no pending migrations. The local source catalogue was read only. Existing backend filesystem tracing warnings remain.
+- See HOSTINGER_RELEASE_SETUP.md for the current temporary domains, settings and database decision table. Hostinger filesystem access, true database engine, authenticated product failure, scheduled services and final domains still need verification. No live deployment or production database changes.
+
+## Hostinger compatibility review (2026-12-27)
+
+- Recorded the managed Cloud and seed assessment in HOSTINGER_COMPATIBILITY_REVIEW.md. Temporary admin login and API health returned 200, public products returned zero visible entries and protected requests returned 401 without a session. Signed-in product failure and actual hosting database state remain unresolved.
+- Seven initializer tests, six asset checks and 145 file traces passed. Static SQL scan covered all 22 migrations. The local initializer and migration are uncommitted. Private transfer, deployment environment access, target engine, production gates, storage and scheduled jobs need verification. Documentation only.
+
+## Hosted catalogue investigation (2026-12-27)
+
+- The temporary Hostinger API returned zero public products and the admin inventory screenshot showed an empty SKU list. The signed-in product request failure still needs its response or runtime log. The product service now skips the detailed query for an empty scope. The admin GET route returns a safe 503 with a schema-specific code for missing tables or columns and logs only the error code. Inventory distinguishes an empty list from filtered results.
+- Local empty-list simulation and existing catalogue read (4 products, 79 reviews), lint, types, migration status and admin/backend builds passed. Existing tracing warnings persist. Hostinger deployment and catalogue initialization remain pending.
+
+## One-time current catalogue/review initialization — technically verified (2026-12-27)
+
+- Owner confirmed the local database is the source. Audited existing importers: older catalogue JSON has 4 products/78 legacy reviews; policy seed handles legal drafts; article import needs separately supplied content. Exported current 4 products, 5 variants and 79 reviews (78 approved/1 pending) plus catalogue relationships, stock/pricing/content, review images/replies/history into ignored `backend/.initial-data/catalogue-snapshot.json`. The private email/status are preserved without logging contents; six referenced public images exist. Payload must be transferred privately, not committed.
+- Added fixed-key DataInitialization receipt and additive migration `20261227000100_initial_catalogue_receipt` (22 total), Prisma 7 explicit seed configuration, `catalogue:snapshot`, `prisma:seed`, `db:initialize` and verification commands. First import requires exact target confirmation and an empty catalogue, checks private media, and commits all data plus receipt atomically. Repeats skip before opening snapshot/confirmation; concurrent attempts serialize on receipt; existing catalogues are never merged/reset. Legacy importer also skips after completion. No force/reset/public API/startup/cron seed hook. Policies/admin accounts/integrations/orders remain separate.
+- Backend tracing excludes `.initial-data` for route/server traces; 145 generated trace manifests contain zero private-payload entries. Source code/lock consistency and 29 documentation links verified. Seven new automated tests, full private snapshot SQL round-trip in a rollback-only transaction, failed-FK rollback, wrong-target/existing-data refusal, two concurrent real Prisma seed CLIs and missing-file replay after stock/review edits passed. Backend lint/typecheck/production build and Prisma generation/validation/status passed; previous three invoice/media tracing warnings remain.
+- The normal local DB user cannot create new schemas. Used explicitly designated `rvbrothers_phase11b_verify` after verifying all 23 catalogue tables were empty, replayed current migrations, rolled back all genuine review data, and retained only a fictional seeded catalogue/receipt alongside its previous verification data. Its catalogue is now intentionally consumed and cannot be re-initialized. No grants were broadened and no schema/database was dropped.
+- Applied only the new receipt-table migration to the local source DB; fingerprints/counts preserved at 4/5/79 and its initialization receipt count remains zero (existing data was not re-seeded). Source export was read-only. No live Hostinger database/deployment, emails, pushes, orders or genuine stock/review mutations performed. Added ONE_TIME_CATALOGUE_INITIALIZATION.md and reconciled current migration/bootstrap instructions in deployment guides; server-side private payload transfer and approved first-run execution remain owner/deployment steps.
+
 ## Dependency security remediation — technically verified locally (2026-12-27)
 
 - Updated Next.js/eslint-config-next from 16.5.1 to 16.5.3 across website/backend/admin, backend Nodemailer from 10.6.8 to 11.4.0, and the Prisma CLI's indirect mysql2 from 3.24.4 to 3.27.0 using a version-scoped root override. Prisma/client/MariaDB adapter stay 7.10.1; schema and business logic unchanged. Root lockfile regenerated and installed tree verified after explicitly refreshing mysql2.

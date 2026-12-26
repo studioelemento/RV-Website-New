@@ -11,6 +11,7 @@ import {
 } from "@/http/admin-catalogue";
 import { listAdminProducts, saveAdminProduct } from "@/services/admin/catalogue-products";
 import type { AdminProductSavePayload } from "@shared/admin-catalogue";
+import { Prisma } from "@/generated/prisma/client";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,7 +28,7 @@ export async function GET(request: Request) {
   const limit = Number(url.searchParams.get("limit") || "15");
   const includeFixtures = url.searchParams.get("fixturePreview") === "1";
 
-  const data = await listAdminProducts({
+  const filters = {
     search: url.searchParams.get("search") ?? undefined,
     brandId: url.searchParams.get("brandId") ?? undefined,
     categoryId: url.searchParams.get("categoryId") ?? undefined,
@@ -39,9 +40,19 @@ export async function GET(request: Request) {
     includeFixtures,
     page: Number.isInteger(page) && page > 0 ? page : 1,
     limit: Number.isInteger(limit) && limit > 0 ? limit : 15,
-  });
+  };
 
-  return adminSuccess(data);
+  try {
+    return adminSuccess(await listAdminProducts(filters));
+  } catch (error) {
+    const code = error instanceof Prisma.PrismaClientKnownRequestError ? error.code : "UNKNOWN";
+    // Never log raw database errors, request headers or search terms.
+    console.error("[admin/catalogue/products] Product list failed", { code });
+    if (code === "P2021" || code === "P2022") {
+      return adminFailure(503, "CATALOGUE_SCHEMA_MISMATCH", "The product list needs a database schema check. Check the backend migration status.");
+    }
+    return adminFailure(503, "CATALOGUE_UNAVAILABLE", "Unable to load products. Retry or check the backend runtime logs.");
+  }
 }
 
 export async function POST(request: Request) {

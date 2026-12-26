@@ -186,7 +186,8 @@ export async function runScheduledJob(
     return { ok: true, status: "SUCCEEDED", summary };
   } catch (err) {
     const durationMs = Date.now() - startMs;
-    const msg = (err instanceof Error ? err.message : "Unhandled job error").slice(0, 480);
+    const code = err && typeof err === "object" && "code" in err ? String(err.code) : "";
+    const msg = /^P\d{4}$/.test(code) ? code : "Scheduled job failed. Check the backend configuration.";
     await db.scheduledJobRun.update({
       where: { id: runRow.id },
       data: { status: "FAILED", finishedAt: new Date(), durationMs, errorMessage: msg },

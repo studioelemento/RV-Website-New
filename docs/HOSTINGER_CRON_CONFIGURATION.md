@@ -17,7 +17,7 @@ cd /path/to/rv-brothers/backend
 node --conditions=react-server --import tsx scripts/run-scheduled-job.ts <job-name>
 ```
 
-> The script loads `.env` in its current working directory if present, but Hostinger cron does **not** automatically inherit the web app's environment. Use the actual Node executable and `--env-file` pointing to the protected backend environment. Run from the deployed `backend/` working directory so `tsx` and shared imports resolve. Confirm source, generated client and dependencies survive platform packaging. Ordinary managed Cloud SSH does not provide npm commands.
+> The script loads `.env` in its current working directory if present, but Hostinger cron does **not** automatically inherit the web app's environment. Use the actual Node executable and `--env-file` pointing to the protected backend environment. Run from the deployed `backend/` working directory so `tsx` and shared imports resolve. Confirm source, generated client and dependencies survive platform packaging. Prisma and tsx are now backend dependencies. Ordinary managed Cloud SSH does not provide npm commands.
 
 The simple guide's short shell wrapper uses the current release path and explicit environment file. Confirm all account paths with Hostinger. Current cron limits include one command of at most 255 characters, no `%` in the command, and a 30-minute execution cap. The `%` restriction applies to the command field, not the separate schedule fields. Select a supported Custom command mode for a shell wrapper rather than executing a shell file with Node.
 
@@ -43,7 +43,7 @@ The daily cleanup entry intentionally schedules 02:00 IST. The source's `recomme
 ## 4. Target-Environment Checks Pending Deployment (Phase 12B)
 
 Actual execution on Hostinger Cloud Startup's target **MariaDB** version has **not** yet been performed locally. Verify before go-live:
-- `prisma migrate deploy` across all **`21` tracked migrations** in the current release on target MariaDB (note: use `mysql://` scheme in `DATABASE_URL` for Prisma CLI; runtime accepts both `mysql://` and `mariadb://`).
+- `prisma migrate deploy` across all **`22` tracked migrations** in the current release on target MariaDB (note: use `mysql://` scheme in `DATABASE_URL` for Prisma CLI; runtime accepts both `mysql://` and `mariadb://`). Product/review initialization is a separate one-time operation, never a cron task; see [initialization guide](ONE_TIME_CATALOGUE_INITIALIZATION.md).
 - Persistent `MEDIA_STORAGE_DIR` outside the build/deployment directory so uploaded images survive redeploys.
 - Outbound SMTP TLS connectivity (ports `465`/`587`).
 - Public HTTPS reachability of `/api/v1/webhooks/razorpay/{test,live}`.

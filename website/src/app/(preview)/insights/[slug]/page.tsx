@@ -6,6 +6,7 @@ import { Container, Section } from "@/components/ui/layout";
 import { articleHref } from "@/lib/article-utils";
 import { getArticleBySlug, insightsFunctionalityEnabled } from "@/lib/articles";
 import { requireSitePreview } from "@/lib/preview";
+import { isSitePubliclyIndexable } from "@/lib/seo";
 
 type ArticlePageProps = {
   params: Promise<{ slug: string }>;
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   }
 
   const { article } = result;
-  const previewNoIndex = process.env.NODE_ENV !== "production" || process.env.ENABLE_SITE_PREVIEW === "true";
+  const previewNoIndex = !isSitePubliclyIndexable();
   const indexable = !previewNoIndex && !article.seo.noIndex && !article.isPreviewFixture;
 
   return {

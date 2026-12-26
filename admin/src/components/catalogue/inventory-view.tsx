@@ -346,7 +346,13 @@ export function InventoryView({
           {loading ? (
             <p style={{ margin: 0, color: "var(--admin-muted)" }}>Loading SKU inventory...</p>
           ) : items.length === 0 ? (
-            <AdminEmptyState icon={<Boxes size={20} />} title="No matching SKUs" description="Adjust your search or stock filter." />
+            <AdminEmptyState
+              icon={<Boxes size={20} />}
+              title={search.trim() || brandId || statusFilter ? "No matching SKUs" : "No SKUs in inventory"}
+              description={search.trim() || brandId || statusFilter
+                ? "Adjust your search or stock filter."
+                : "Product variants will appear here once they are added to the catalogue."}
+            />
           ) : (
             <>
               <AdminDataTable columns={stockColumns} rows={items} rowKey={(r) => r.variantId} caption="SKU inventory table" />

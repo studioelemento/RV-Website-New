@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-27 — Hostinger deployment PDF
+
+- Added a 19-page deployment manual with linked contents, database checks, separate app settings, scheduled jobs, a launch checklist, Android signing and recovery instructions.
+
+## 2026-12-27 — Hostinger deployment fixes
+
+- Added a managed Node startup entry, per-app builds, production access settings, explicit indexing controls and database checks before migration and one-time setup. Added admin product and inventory verification with counts only. Moved Prisma and tsx to backend dependencies and updated the lockfile.
+- Verified all three production apps locally with preview flags disabled. Checked the one-time setup on an initialized fictional database and documented current Hostinger settings and recovery steps in HOSTINGER_RELEASE_SETUP.md.
+
+## 2026-12-27 — Hostinger compatibility review
+
+- Documented the temporary hosted endpoint results, read-only database checks, seeding requirements and outstanding production checks.
+
+## 2026-12-27 — Admin product loading
+
+- Skipped redundant queries for an empty catalogue, added safe product-list failure responses and clarified the unfiltered inventory empty state. Local checks passed.
+
+## 2026-12-27 — One-time current catalogue and reviews initialization
+
+- Audited legacy seed/import content and exported the owner-approved local catalogue (4 products, 5 variants, 79 reviews) into a private Git-ignored transfer snapshot, preserving product/stock data and review states, dates, private email, replies and history.
+- Added a database receipt migration, explicit Prisma seed/initialization/export commands and transactional once-per-database import with exact target confirmation, empty-catalogue guard, concurrent protection, media checks and permanent repeat prevention. Guarded legacy import after completion and excluded private snapshots from backend build traces.
+- Verified seven automated tests, actual snapshot rollback-only SQL round-trip, concurrent real seed commands and edited-data preservation. Backend lint/types/build, 22-migration replay/status, source fingerprint and trace/link checks passed. Local source schema gained only the receipt table; catalogue untouched. Documented private Hostinger transfer/initialization; no live deployment or seed performed.
+
 ## 2026-12-27 — Dependency vulnerability remediation
 
 - Pinned patched Next.js/eslint-config-next 16.5.3 in all web workspaces and Nodemailer 11.4.0 in backend; overrode only Prisma 7.10.1's mysql2 dependency to 3.27.0, preserving Prisma/schema/runtime adapter and existing workflows. Updated root lockfile.

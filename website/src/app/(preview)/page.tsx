@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { HomePageCmsView } from "@/components/cms/cms-page-renderers";
 import { getPublishedCmsPage } from "@/lib/cms";
 import { requireSitePreview } from "@/lib/preview";
+import { pageRobots } from "@/lib/seo";
 import { getPublicWebsiteConfig, resolveSeoPageEntry } from "@/lib/website-config";
 import "./home.css";
 
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
-    robots: entry?.noIndex ? { index: false, follow: false } : undefined,
+    robots: pageRobots(entry?.noIndex),
     alternates: entry?.canonicalUrl ? { canonical: entry.canonicalUrl } : { canonical: `${cfg.seo.canonicalOrigin}/` },
     openGraph: {
       title: entry?.ogTitle || title,

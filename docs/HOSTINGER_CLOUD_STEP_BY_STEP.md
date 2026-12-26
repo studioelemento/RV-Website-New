@@ -1,8 +1,8 @@
 # Put RV Brothers online with Hostinger Cloud
 
-Simple English guide. Checked against this project's files and official documentation on **26 December 2026**.
+Updated 27 December 2026. Use this guide for the current code on your computer. The new deployment commands passed local checks. The hosted database, private file access and final domain setup still need verification in your account.
 
-**This document explains deployment. No live deployment has been performed.** Hostinger screens can change. Where a screen differs, use the linked Hostinger instructions or ask their support team. Never post passwords or private keys in a support chat.
+**Already using Hostinger?** Start with [the current Hostinger setup and product checks](HOSTINGER_RELEASE_SETUP.md). It gives the exact settings for your two temporary addresses and explains how to choose the correct database operation. Continue here for backup, email, scheduled tasks, payments and final checks.
 
 ## Read this first
 
@@ -30,22 +30,11 @@ Useful words:
 - **Cron job:** a small task the server runs at a set time, such as sending queued emails.
 - **Staging:** a private test copy, with a separate database, used before real customers visit.
 
-## 1. Know what still needs developer preparation
+## 1. Choose the production settings
 
-**The present development version must not be treated as an upload-and-launch release.** The following findings are based on the actual code:
+Use `NODE_ENV=production` on all three apps. The website and backend need `ENABLE_PUBLIC_SITE=true`. The admin and backend need `ENABLE_ADMIN=true`. Keep `ENABLE_COMMERCE=false` on the website and backend until the purchase checks pass. Leave the preview switches unset. Search indexing needs a final HTTPS domain and an explicit opt-in.
 
-| Finding | What must happen before launch |
-| --- | --- |
-| Website routes still call `requireSitePreview()`. Cart, checkout, orders, articles and reviews also have preview gates. | Prepare and test a production release that enables the approved features without opening development/preview routes. Simply turning every preview flag off currently hides working pages. |
-| Desktop admin and backend admin authentication still depend on `ENABLE_ADMIN_PREVIEW`. | Review the production gates in both apps. Check login, forgot password and permissions under `NODE_ENV=production`. |
-| `ENABLE_SITE_PREVIEW=true` forces search indexing off. | Do not use that flag as a permanent public launch workaround. Check real robots and sitemap output after the production gates are corrected. |
-| The three `start` scripts explicitly use ports 3000, 3001 and 3002. | Use Hostinger's supported application port/startup settings. Setting `PORT` alone does not replace the explicit port in these scripts. |
-| Uploaded images use local disk storage. | Confirm a writable folder that survives deployments and is accessible to the backend. Test an upload followed by a redeployment. |
-| MFA and integration passwords may be encrypted in the existing database. | Preserve the matching encryption keys when moving data. If development used fallback keys, arrange a controlled credential migration/re-enrolment. Do not copy development fallback secrets into production. |
-
-The relevant files are `website/src/lib/preview.ts`, `website/src/lib/seo.ts`, `website/src/lib/cart-preview.ts`, `admin/src/lib/backend-relay.ts`, `backend/src/security/admin-config.ts`, the `backend/src/http/` guards, and each app's `package.json`.
-
-**These are launch checks, not changes implemented by this documentation task.** Complete them in a reviewed release before accepting live orders. Do not set `NODE_ENV=development` on the live server to bypass them.
+The new startup file selects one app using `RVB_APP` and listens on the hosting port. The temporary domains and all private storage paths are specific to your account. Verify uploaded images survive redeployment and preserve the encryption keys for existing MFA and integration records.
 
 ## 2. Get the accounts and information ready
 
@@ -125,7 +114,7 @@ Do not also run catalogue/policy seeds automatically. Restoring the existing dat
 
 1. Leave the new target database empty.
 2. Apply the tracked migrations in step 10.
-3. Have the developer run only the approved initial policy/catalogue imports from `backend/package.json`, then review and publish the resulting content. Migrations do not create all business content or an owner account.
+3. For current products/reviews, follow [one-time catalogue initialization](ONE_TIME_CATALOGUE_INITIALIZATION.md): transfer its protected snapshot and run the dedicated `db:initialize` command. It includes the current products/variants and all reviews, preserving moderation state. Do not use the older legacy catalogue importer as a substitute. Policies/articles remain separate approved imports; migrations do not create all business content or an owner account.
 4. The current `admin:provision` script is interactive and **refuses non-local database hosts**. Follow [owner account setup](ADMIN_ACCOUNT_SETUP.md) for a controlled local bootstrap, or arrange an approved secure provisioning method. Do not assume it can be run against a remote database or inside an unattended build.
 5. Use `services.rvgroup@gmail.com` for the intended owner account. Enter its password privately, never in a build command.
 
@@ -159,6 +148,9 @@ In each Hostinger Node.js application's setup/redeployment screen, open **Enviro
 
 | Name | Production value/purpose |
 | --- | --- |
+| `RVB_APP` | `website` |
+| `ENABLE_PUBLIC_SITE` | `true` |
+| `ENABLE_COMMERCE` | `false` until checkout is verified |
 | `NODE_ENV` | `production` |
 | `NEXT_PUBLIC_SITE_URL` | `https://rvbrothers.in` |
 | `WEBSITE_URL` | `https://rvbrothers.in` |
@@ -172,16 +164,24 @@ In each Hostinger Node.js application's setup/redeployment screen, open **Enviro
 
 | Name | Production value |
 | --- | --- |
+| `RVB_APP` | `admin` |
+| `ENABLE_ADMIN` | `true` |
+| `WEBSITE_URL` | `https://rvbrothers.in` |
 | `NODE_ENV` | `production` |
 | `API_BASE_URL` | `https://api.rvbrothers.in` |
 | `ADMIN_URL` | `https://admin.rvbrothers.in` |
 
-The production feature gates from step 1 must be resolved for both apps. The old advice to turn every preview flag off is not enough to launch the current source.
+Use the production settings above. The admin also needs `WEBSITE_URL` to load product images. The exact per-app settings are in [the release setup](HOSTINGER_RELEASE_SETUP.md).
 
 ### Backend settings
 
 | Name | What to enter |
 | --- | --- |
+| `RVB_APP` | `backend` |
+| `ENABLE_PUBLIC_SITE` | `true` |
+| `ENABLE_ADMIN` | `true` |
+| `ENABLE_COMMERCE` | Match the website setting |
+| `DEPLOY_DATABASE_NAME` | Exact database name for the migration and verification commands |
 | `NODE_ENV` | `production` |
 | `DATABASE_URL` | The private Hostinger database connection |
 | `WEBSITE_URL` | `https://rvbrothers.in` |
@@ -220,42 +220,19 @@ Current Hostinger flow: **Websites → Add website → I need a new site → Web
 
 1. Create the **backend** app first, followed by admin, then website.
 2. Connect only the intended private repository and release branch. Review automatic deployment behavior: an approved branch push may trigger a deployment. Keep unfinished work off that branch.
-3. Choose **Node.js**, **npm**, and **Next.js**. The backend is also a Next.js app; do not select a static React preset for it.
-4. Choose Node **22.x with version 22.13 or later**, or **24.x**. Do not choose 18 or 20 for this project.
-5. Keep **Root directory** at the repository root, normally `./`. The apps import sibling `shared/` files and use a root lockfile.
-6. Install from the repository root with `npm ci --include=dev` if an install command can be set. Build tools and the current scheduled scripts need development dependencies. Confirm the actual deployment retains the required tooling.
-7. Use the per-app build and output settings below. If the screen only offers package scripts rather than a custom command, have the developer add reviewed deployment scripts and test them on staging. Do not choose the root `build` script by mistake: it builds all three apps with one environment.
+3. Choose **Node.js**, **npm** and **Node 22.13+ in the 22.x line or Node 24**.
+4. Keep the root directory at `./` for all three apps. They share the root lockfile and `shared/` folder.
+5. Select the Node web app configuration with the **Entry file** field. Use **Other** if the Next.js preset hides that field. Enter `hostinger.cjs` at the repository root. If a startup command is offered, use `npm start` from the repository root.
+6. Install dependencies from the root with `npm ci --include=dev` where an install setting is available. Prisma and tsx are backend dependencies. The deployed app must retain the full workspace, runtime packages and public files.
+7. Choose the matching settings below. Refer to [the database decision table](HOSTINGER_RELEASE_SETUP.md) before selecting a backend setup command.
 
-| App | Build command, run from repository root | Build output |
-| --- | --- | --- |
-| Backend | `npm --workspace backend run build` | `backend/.next` |
-| Admin | `npm --workspace admin run build` | `admin/.next` |
-| Website | `npm --workspace website run build` | `website/.next` |
+| App | RVB_APP | Normal build command | Build output |
+| --- | --- | --- | --- |
+| Backend | `backend` | `npm run build:backend` | `backend/.next` |
+| Admin | `admin` | `npm run build:admin` | `admin/.next` |
+| Website | `website` | `npm run build:website` | `website/.next` |
 
-Keep the shared files, Next configuration, runtime dependencies and website `public/` assets available. `.next` is the build output setting, not a complete manually uploadable replacement for the project. Do not choose `out` or `dist` for these apps. [Next.js self-hosting](https://nextjs.org/docs/app/guides/self-hosting).
-
-### Startup commands — developer check required
-
-The existing local scripts are not suitable to copy blindly into managed hosting. If Hostinger exposes a custom startup command **and it runs from the repository root**, these commands avoid the local port scripts:
-
-```sh
-# Backend app only; npm selects this workspace's installed Next.js
-npm exec --workspace backend -- next start --hostname 0.0.0.0 --port "${PORT:-3000}"
-```
-
-```sh
-# Admin app only
-npm exec --workspace admin -- next start --hostname 0.0.0.0 --port "${PORT:-3000}"
-```
-
-```sh
-# Website app only
-npm exec --workspace website -- next start --hostname 0.0.0.0 --port "${PORT:-3000}"
-```
-
-These are Linux hosting commands, not Windows PowerShell commands. npm runs Next.js in the selected workspace, so this works whether dependencies are hoisted or installed inside that workspace. Use the existing installed package; do not approve downloading a missing runtime package during startup. [npm workspace execution](https://docs.npmjs.com/cli/v11/commands/npm-exec/). Each separate managed app uses its own platform port; visitors use HTTPS without `:3000`, `:3001` or `:3002`. Hostinger's troubleshooting guide expects port 3000; confirm any supplied `PORT` with their panel/support. [Hostinger build and port troubleshooting](https://www.hostinger.com/support/fix-failed-to-build-application-error-hostinger-node-js/).
-
-If the Next.js preset manages startup automatically, confirm that it starts the selected workspace, rather than the root project. If the screen asks for a JavaScript entry file, do not invent `server.js`: this repository does not currently build a standalone server. Resolve the preset/entry arrangement on staging with the developer and Hostinger.
+The entry uses the host's `PORT` or 3000 when the port is absent. Each app runs separately. If an output field would publish only static files, use the server-capable preset and verify the complete runtime layout. [Hostinger monorepo settings](https://www.hostinger.com/support/how-to-deploy-monorepos-with-npm-yarn-or-pnpm-on-hostinger/)
 
 If you use a ZIP upload instead of Git, include the source and lockfiles, and exclude `.env*` secrets, private credentials, database dumps, caches, `node_modules`, `.next`, `.git`, Android builds and private media backups. Do not upload the entire working folder unfiltered.
 
@@ -263,20 +240,11 @@ If you use a ZIP upload instead of Git, include the source and lockfiles, and ex
 
 This part needs the developer. It changes the target database: confirm its name, take a backup, and obtain approval before production execution. Only one controlled deployment step should apply migrations, normally the backend step.
 
-The current repository contains **21 migration folders**, including `20261223000100_android_admin`. Count the actual release's folders again if deploying a later version.
+The current repository contains **22 migration folders**, including `20261223000100_android_admin` and `20261227000100_initial_catalogue_receipt`. Count the actual release's folders again if deploying a later version. Applying migrations alone does not run the private catalogue seed; use the dedicated initialization command for a fresh catalogue.
 
-Run these commands **from the repository root in a supported deployment/build environment** with the target database environment loaded:
+Use the backend build selection in [the release setup](HOSTINGER_RELEASE_SETUP.md). For an existing database set `DEPLOY_DATABASE_NAME` and select `npm run build:backend:migrate` when migrations are required. For a confirmed empty catalogue with private snapshot access, select `npm run build:backend:setup` once. Both check the target before migrations and verify the product and inventory queries afterward. Return to `npm run build:backend` for regular updates.
 
-```sh
-npm --workspace backend run prisma:validate
-npm --workspace backend run prisma:generate
-npm --workspace backend run prisma:deploy
-npm --workspace backend run prisma:status
-```
-
-Expected result: no failed or pending migrations and the status reports that the database schema is up to date. `migrate status` compares migration history; it does not prove the database has no manually introduced schema drift. The actual target database still needs verification.
-
-On Hostinger Cloud, **do not assume `npm` can be run over ordinary SSH**. The current platform runs npm during deployment. The developer can arrange a controlled backend build command that validates, applies the approved migrations, checks status and builds the backend, with each step stopping on failure. Keep automatic deployments controlled and never put migrations in the frontend builds. [Hostinger Prisma deployment](https://www.hostinger.com/support/how-to-deploy-prisma-apps-on-hostinger-node-js-hosting/).
+The read-only `npm run build:backend:verify` option checks the database connection and catalogue queries without applying migrations. Hostinger runs npm during deployment. [Hostinger Prisma deployment](https://www.hostinger.com/support/how-to-deploy-prisma-apps-on-hostinger-node-js-hosting/)
 
 For a restored database, preserve the imported `_prisma_migrations` table and apply only migrations not already recorded. If migration history is missing or inconsistent, stop for a developer review. Do not use `db push`, `migrate reset`, `migrate dev`, or manually mark migrations applied to hide an error. Prisma 7's production command is `migrate deploy`; it does not generate the client, which is why client generation is separate. [Prisma production migration guidance](https://www.prisma.io/docs/orm/v7/prisma-migrate/workflows/development-and-production).
 
@@ -417,8 +385,8 @@ If something fails, pause the rollout. Restore a known-good code deployment usin
 | Build cannot find `@shared` or the lockfile | Root directory must include the entire npm workspace repository. |
 | `prisma` or `tsx` is missing | Build/job dependencies were omitted or removed. Confirm the deployment's install and packaging settings. |
 | App builds but gives 502/start errors | Correct workspace startup, platform port, runtime dependencies and build logs. Local 3001/3002 scripts may be the cause. |
-| Main pages return 404 | Current production preview gates may still be active; see step 1. |
-| Admin login returns 404 | Check both desktop/admin backend gates, then the exact API/admin URLs. |
+| Main pages return 404 | Check `ENABLE_PUBLIC_SITE=true` on the website and backend. |
+| Admin login returns 404 | Check `ENABLE_ADMIN=true` on both admin and backend, then the exact API/admin URLs. |
 | Encryption/MFA/integration errors after import | Restored database may not match its encryption keys. Do not generate replacements over existing encrypted data. |
 | Images disappear after deployment | Media was stored in the replaced release folder, or the permanent folder/permissions are wrong. |
 | Forgot password says submitted, but no email arrives | Check account email, SMTP, queued job results and spam. A generic success message is intentional. |

@@ -1,5 +1,15 @@
 # Development status
 
+- The printable Hostinger deployment manual is available in `output/pdf/RV_Brothers_Hostinger_Deployment.pdf`. It includes the one-time catalogue import, verification, launch checks and signed Android release. Live deployment remains pending.
+
+- Hostinger startup, production access and guarded deployment commands are implemented and locally verified. Use HOSTINGER_RELEASE_SETUP.md for the existing hosted apps. The hosted database and signed-in product query still require verification after deployment.
+
+- Hostinger Cloud compatibility is partial. See HOSTINGER_COMPATIBILITY_REVIEW.md for the hosted checks, database queries and outstanding deployment requirements.
+
+- Admin catalogue empty-state handling and error reporting verified locally. The hosted product request still needs an authenticated response or backend log to confirm its cause. Check the target catalogue before first initialization.
+
+- One-time catalogue initialization is implemented and locally verified (2026-12-27): protected snapshot of current 4 products/5 variants/79 reviews, preserved pending moderation, fixed atomic database receipt, concurrent/repeat protection and existing-data refusal. Prisma seed and `db:initialize` are explicit; no startup/cron hook. New additive receipt migration applied locally (22 migrations); source catalogue unchanged. Seven tests, isolated actual-data rollback round-trip, concurrent Prisma CLI tests, backend checks and private trace exclusion passed. Transfer the ignored snapshot privately and follow ONE_TIME_CATALOGUE_INITIALIZATION.md for a fresh Hostinger catalogue; no production initialization performed.
+
 - Dependency security remediation verified locally (2026-12-27): Next.js/lint config 16.5.3 across all web apps, backend Nodemailer 11.4.0 and scoped Prisma/mysql2 3.27.0 override. Root, Capacitor and native app audits show zero known vulnerabilities; lint/types/builds, mailer/recovery/mobile checks and isolated browser smoke checks pass. Prisma remains 7.10.1; no migration/business-workflow change. All three Hostinger web apps still need the patched release deployed and rescanned; see DEPENDENCY_SECURITY_UPDATE.md. Public deployment is reported by the owner, not remotely verified here.
 
 - Simple-English Hostinger Cloud and Capacitor Android go-live manuals are available as `HOSTINGER_CLOUD_STEP_BY_STEP.md` and `CAPACITOR_ANDROID_GO_LIVE_STEP_BY_STEP.md`. Include staging/data/media/key transfer, three web apps, email/push cron, DNS, release signing, staff APK distribution, optional Play release, updates and recovery. Current production preview gates/startup settings and target hosting/storage/tooling must be resolved before launch; no deployment or production app publication performed. Documentation validation is separate from live-environment verification.

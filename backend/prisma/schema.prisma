@@ -2257,6 +2257,15 @@ model PersistentRateLimit {
   @@index([namespace, expiresAt])
 }
 
+// Permanent per-database receipt. Never delete this record to replay initial data.
+model DataInitialization {
+  key            String   @id @db.VarChar(100)
+  snapshotSha256 String   @db.Char(64)
+  productCount   Int
+  reviewCount    Int
+  completedAt    DateTime @default(now())
+}
+
 model ScheduledJobLock {
   jobName     String   @id @db.VarChar(80)
   lockedBy    String   @db.VarChar(100)

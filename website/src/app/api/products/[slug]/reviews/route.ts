@@ -4,13 +4,14 @@ import { readBoundedJson } from "@shared/http-json";
 import { apiGetResult, apiPost } from "@/lib/api";
 import { isValidProductSlug } from "@/lib/catalogue";
 import { reviewSubmissionEnabled } from "@/lib/review-preview";
+import { siteAccessEnabled } from "@/lib/preview";
 
 const headers = { "Cache-Control": "no-store" };
 const validSorts = new Set(["newest", "oldest", "highest", "lowest"]);
 const unavailable = "We couldn’t save your review right now. Please try again.";
 
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
-  if (process.env.NODE_ENV !== "development" && process.env.ENABLE_SITE_PREVIEW !== "true") {
+  if (!siteAccessEnabled()) {
     return NextResponse.json({ ok: false, error: { code: "NOT_FOUND", message: "Resource not found." } }, { status: 404, headers });
   }
 

@@ -1,9 +1,10 @@
 import "server-only";
+import { commerceEnabled } from "@shared/production-features";
 import { failure, success } from "@/http/responses";
 import { cartRateLimit } from "@/security/cart-rate-limit";
 
 export function cartBackendEnabled(): boolean {
-  return process.env.NODE_ENV === "development" || process.env.ENABLE_CART_PREVIEW === "true";
+  return commerceEnabled() || process.env.NODE_ENV === "development" || process.env.ENABLE_CART_PREVIEW === "true";
 }
 
 export function guardCartRead() {

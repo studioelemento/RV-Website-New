@@ -6,9 +6,9 @@ import { Container, Section, SectionHeading } from "@/components/ui/layout";
 import { getCatalogueProduct, getCatalogueReviews } from "@/lib/catalogue";
 import type { CatalogueProductDetail } from "@/lib/catalogue-product";
 import { getPaymentTrustConfig } from "@/lib/payment-trust";
-import { requireSitePreview } from "@/lib/preview";
+import { requireSitePreview, siteAccessEnabled } from "@/lib/preview";
 import { getCaptchaClientConfig, reviewSubmissionEnabled } from "@/lib/review-preview";
-import { getCanonicalOrigin } from "@/lib/seo";
+import { getCanonicalOrigin, isSitePubliclyIndexable } from "@/lib/seo";
 
 const siteOrigin = getCanonicalOrigin;
 
@@ -18,7 +18,7 @@ function absoluteMediaUrl(url: string) {
 }
 
 function isPreviewMode() {
-  return process.env.NODE_ENV !== "production" || process.env.ENABLE_SITE_PREVIEW === "true";
+  return !isSitePubliclyIndexable();
 }
 
 function buildProductJsonLd(product: CatalogueProductDetail) {
@@ -94,7 +94,7 @@ function buildProductJsonLd(product: CatalogueProductDetail) {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  if (process.env.NODE_ENV !== "development" && process.env.ENABLE_SITE_PREVIEW !== "true") {
+  if (!siteAccessEnabled()) {
     return { robots: { index: false, follow: false } };
   }
 

@@ -1,11 +1,12 @@
 import "server-only";
+import { productionAdminEnabled } from "@shared/production-features";
 import { createHash } from "node:crypto";
 import { adminSecurityDefaults } from "@shared/admin";
 
 const DEV_ONLY_SEED = "rv-brothers-dev-only-nonprod-admin-key-material";
 
 export function adminBackendEnabled(): boolean {
-  return process.env.NODE_ENV === "development" || process.env.ENABLE_ADMIN_PREVIEW === "true";
+  return productionAdminEnabled() || process.env.NODE_ENV === "development" || process.env.ENABLE_ADMIN_PREVIEW === "true";
 }
 
 export function getAllowedAdminOrigin(): string {

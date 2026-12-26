@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1 --port 3001",
-    "start": "next start --port 3001",
+    "start": "next start --hostname 0.0.0.0",
     "build": "next build",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
@@ -12,6 +12,12 @@
     "prisma:generate": "prisma generate",
     "prisma:status": "prisma migrate status",
     "prisma:deploy": "prisma migrate deploy",
+    "prisma:seed": "prisma db seed",
+    "db:initialize": "npm run prisma:generate && npm run db:check -- seed && npm run prisma:deploy && npm run prisma:seed",
+    "db:migrate": "npm run db:check && npm run prisma:deploy && npm run prisma:status",
+    "db:check": "node --conditions=react-server --import tsx scripts/check-deployment.ts",
+    "catalogue:snapshot": "node --conditions=react-server --import tsx scripts/export-initial-catalogue.ts",
+    "test:initialization": "node --conditions=react-server --import tsx --test tests/catalogue-initialization.test.ts",
     "prebuild": "npm run prisma:generate",
     "pretypecheck": "npm run prisma:generate",
     "predev": "npm run prisma:generate",
@@ -36,9 +42,11 @@
     "next": "16.5.3",
     "nodemailer": "11.4.0",
     "pdf-lib": "^1.17.1",
+    "prisma": "7.10.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "server-only": "0.0.1"
+    "server-only": "0.0.1",
+    "tsx": "4.23.15"
   },
   "devDependencies": {
     "@types/node": "^22",
@@ -47,8 +55,6 @@
     "@types/react-dom": "^19",
     "eslint": "10.16.0",
     "eslint-config-next": "16.5.3",
-    "prisma": "7.10.1",
-    "tsx": "4.23.15",
     "typescript": "~5.9.3"
   }
 }
