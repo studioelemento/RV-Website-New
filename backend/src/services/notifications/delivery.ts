@@ -143,6 +143,15 @@ export async function processNotificationDeliveryBatch(
     }
 
     const vars = (event.payloadJson as Record<string, string | number | null | undefined>) ?? {};
+    if (templateKey === "ADMIN_PASSWORD_RESET" &&
+      (!vars.expiresAt || !Number.isFinite(Date.parse(String(vars.expiresAt))) || Date.parse(String(vars.expiresAt)) <= now.getTime())) {
+      await db.notificationEvent.update({
+        where: { id: cand.id },
+        data: { status: "PERMANENTLY_FAILED", lastError: "Password reset link expired before delivery.", payloadJson: { scrubbed: true }, targetEmail: null, leaseOwner: null, leaseExpiresAt: null },
+      });
+      permanentlyFailed += 1;
+      continue;
+    }
     const rendered = renderSafeEmailTemplate(templateKey, tpl.subject, tpl.bodyHtml, vars);
     const result = await sendEmailViaConfiguredTransport(
       { to: event.targetEmail, subject: rendered.subject, html: rendered.html },

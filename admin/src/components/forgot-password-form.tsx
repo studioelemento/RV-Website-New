@@ -86,7 +86,7 @@ export function ForgotPasswordForm() {
 
       <button type="submit" disabled={submitting} className="admin-btn admin-btn-primary">
         <Mail size={17} aria-hidden="true" />
-        <span>{submitting ? "Requesting recovery..." : "Request Password Recovery"}</span>
+        <span>{submitting ? "Requesting reset link..." : "Email Password Reset Link"}</span>
       </button>
 
       <div style={{ textAlign: "center" }}>

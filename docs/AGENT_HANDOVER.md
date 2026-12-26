@@ -1,5 +1,100 @@
 # Development Agent Handover
 
+## Hostinger and Capacitor release documentation — implemented (2026-12-26)
+
+- Added owner-facing `HOSTINGER_CLOUD_STEP_BY_STEP.md` and `CAPACITOR_ANDROID_GO_LIVE_STEP_BY_STEP.md`, linked from the project/app READMEs and technical references. Cover three managed web apps, staging, data/media/key migration, environment settings, DNS/HTTPS, SMTP/recovery, ten scheduled tasks, FCM, release APK/AAB signing, private distribution, optional Play publication, physical-phone checks, updates and recovery.
+- Reconciled the old deployment references with the current 21 migration folders, optional account MFA and Hostinger's documented Node cron environment/path/command restrictions. Historical SQL compatibility results still cover the original 20 migrations; target verification including the mobile migration remains required.
+- Identified and documented unresolved release blockers: preview-gated public/admin functionality (and forced noindex when site preview is enabled), hardcoded local startup ports, managed-host runtime/tooling/storage verification, and preservation/migration of keys for existing encrypted records. The provisioning CLI is interactive and loopback-only. The Capacitor Live helper still builds a debug APK; production signing is a separate step.
+- Verification: checked project scripts/configuration and official Hostinger/Android/Prisma/Capacitor references. Local documentation validation passed across seven manuals/references: 31 relative links/anchors, balanced code fences, current 21 migrations, all ten job names, referenced package scripts and the debug/release distinction; `git diff --check` passed. No application build or database test was needed for these documentation-only edits. No application logic, database, environment secrets, server process, hosting account, signing key, DNS or deployment changed. Actual Hostinger compatibility/deployment, release signing, physical-device and store acceptance remain unverified.
+
+## Capacitor companion — technically verified locally (2026-12-26)
+
+- Independent capacitor-mobileapp implements password/MFA, encrypted session storage, orders/shipments/notes/cancellations, view-only products with stock counts, review moderation/replies, enquiries, activity, direct FCM, native lifecycle/back and reduced motion. Existing API/RBAC and Expo flow preserved; no new migration. Setup and mode-specific build commands are in capacitor-mobileapp/README.md.
+- Android SDK 36 repaired using `android --no-metrics sdk install platforms/android-36`; the empty interrupted metadata file was preserved in ignored cache. Portable JDK 21 under .npm-cache/capacitor-jdk21 and .g Gradle cache were used without global Java changes. Both internal debug APKs build/install successfully under capacitor-mobileapp/artifacts. Demo package com.rvbrothers.admin.capacitor.demo is isolated from admin package com.rvbrothers.admin.capacitor and has no Firebase client resources. Mode metadata drives application identity. Bridge logging disabled; license notices bundled.
+- Verified app lint/typecheck/five tests, production/demo/emulator web bundles, browser mutation workflows with fictional data, native Keystore round trip/removal, demo native screens, actual owner-entered sign-in, genuine read-only Orders/Products/Reviews/Enquiries and product editing boundary. Session survived update and process termination without reading credentials. Native/backend HTTP rejects unauthenticated access and retains browser-Origin rejection. Release manifest denies cleartext/backup and excludes debug network configuration; only emulator-mode loopback HTTP is allowed in debug builds. Production bundle excludes the demo data chunk and live-build helper rejects unconfigured HTTPS URLs.
+- Real labelled FCM review/background and order/closed-process test notifications reached the owner's single registered emulator and opened authenticated test-record routes. Test IDs deliberately do not exist, so the unavailable-record message is expected; no commercial records were created. Cold process test used own debug UID termination, not Android force-stop (which suppresses FCM). Normal foreground validation now preserves record routes. No genuine order, stock, review or enquiry mutations and no customer email occurred; only normal owner authentication/device registration and explicitly authorized test pushes. Mutation/event/Expo/FCM/revocation service checks passed in rolled-back transactions.
+- Local backend test process uses port 3001 with FCM registration enabled and protected existing service-account path; automatic ENABLE_ADMIN_PUSH remains false, and production .env was not altered. Public hosting/HTTPS URLs, scheduled genuine event delivery, production signing and physical-phone/battery verification remain deployment/release steps. Visual approval is pending, not formal phase approval. No production deployment or paid billing enabled.
+- Native/browser previews contain fictional data only. Final artifacts (with ten notice files each): demo 5,971,757 bytes; emulator 5,972,734 bytes. Both final packages installed successfully; APK identity/mode, disabled bridge logging, absent server private key, demo absence of Firebase client resources, and production exclusion of the demo chunk verified. APK signature/platform installation checks passed. Capacitor production audit is clean; existing backend invoice/storage tracing warnings and unchanged Prisma/mysql2 advisory (mysql2 3.24.4) remain documented.
+- The owner's session subsequently reached its configured idle expiry: UI returned to sign-in, session revoked and no enabled authenticated device remained; the test helper refused to send another alert. No password was read or changed. Fresh-login foreground delivery, permission-denial/retry and physical-device battery checks remain in the release matrix. Backend local test process remains running on port 3001; the signed-in session must be renewed normally. Both installed app identities coexist.
+
+## Android bottom-tab icons (2026-12-25)
+
+- Replaced Unicode navigation symbols with consistent Lucide outline assets: ClipboardList (Orders), Package (Products), Star (Reviews), MessagesSquare (Enquiries). Bundled 1x/2x/3x transparent PNGs with license; native tint preserves selected teal/inactive muted colours. Explicit tab labels prevent decorative icon announcements. Existing tab permissions/actions unchanged; no runtime dependency/native rebuild added.
+- Mobile TypeScript and Android Hermes export passed (12 density assets). Running emulator refreshed; screenshot visually checked at docs/previews/android-admin-navigation-icons.png. Visual approval pending; app remains on isolated sample-data API.
+
+## Emulator installation and sample-data screen checks (2026-12-25)
+
+- Owner approved normal USB debugging; SDK ADB now reports emulator-5554 as device. Installed Firebase-integrated debug APK successfully, reversed ports 8081/4019 and launched the development client.
+- Sandbox Metro returned manifest HTTP 500 and DevTools cache access denial; restarted with normal SDK/cache access and verified manifest HTTP 200. First native bundle loaded (792 modules). Developer introduction dismissed; optional nearby-device permission denied. Native sign-in screen, bottom-tab navigation, sample orders/reviews/enquiries lists and product detail with stock quantity controls verified using Android UI hierarchy. Product screenshot inspected visually. Screenshots: docs/previews/android-admin-{orders,product,reviews,enquiries}.png.
+- IMPORTANT: running app uses isolated synthetic API at loopback port 4019, with fake preview credentials/token and in-memory records, NOT the real backend. Metro session 72822 and synthetic API session 27951 remain active. No real account sign-in, mutation, external email or push delivery was performed. No stock save/moderation/reply end-to-end UI pass claimed. Physical-device, closed-app push, live hosting/URLs/scheduler and release verification remain pending. One development inspector connection timeout was observed; app screens continued working.
+- Public visual approval is pending. Generated native/APK files and local emulator helper remain ignored; no database or production changes in this check.
+
+## Firebase-integrated native build verified (2026-12-25)
+
+- Fixed stale native dependency paths by moving generated CMake staging to ignored `.g/cxx` in the idempotent Windows helper. Firebase-integrated x86_64 development APK now builds successfully: 480 tasks, 3m03s; output `mobile-admin/android/app/build/outputs/apk/debug/app-debug.apk`, 65,814,038 bytes. No production/phone release claimed.
+- Owner tapped Allow, but the emulator connection kept alternating offline/unauthorized. Traced outdated `C:/adb/adb.exe` launches to a cmd child of the emulator itself, conflicting with SDK platform-tools. Stopped Metro and restarted only the verified SDK emulator process with SDK environment/PATH explicitly selected and smaller scale. Normal shutdown hung; verified-process termination was used. No device data wiped or global settings changed. Installation/native UI and real push remain unverified.
+
+## Local emulator testing (2026-12-24)
+
+- Owner confirmed backend/site run only on this computer and no Android phone is available. Continue emulator development testing; physical-device closed-app push and battery behaviour remain unverified. No hosting deployment is authorized by this testing step.
+- Copied the existing Gradle cache non-destructively to ignored workspace `.g` using `mobile-admin/scripts/prepare-windows-gradle-cache.ps1`; completion marker verified. Firebase-integrated x86_64 rebuild is running with this shorter cache path. No current rebuilt APK or native UI pass claimed yet.
+- Visible Android emulator is running but ADB reports unauthorized; owner has been asked to approve its normal USB debugging prompt. Do not bypass authorization. Metro/local synthetic preview API are development fixtures, not the real backend.
+- Mobile production API gating now uses its own ENABLE_MOBILE_ADMIN flag independently of desktop preview. Targeted lint, backend typecheck and rolled-back mobile integration tests passed, including disabled-production and browser-origin rejection checks.
+
+## FCM V1 server credential connected
+
+- Owner downloaded the Firebase service-account key. Validated project/type and copied it from Downloads to ignored mobile-admin/.credentials/fcm-service-account.json without printing private material; original retained. Used Expo credentials > preview > Google Service Account > Push Notifications (FCM V1); EAS confirmed upload and assignment to com.rvbrothers.admin. Credential summary matches Firebase project rv-brothers-admin-2026. No legacy FCM or Play Store submission key configured.
+- Git/EAS exclusions and public app/Firebase configuration checks passed. No live push/email sent, billing enabled or deployment performed.
+- Current native rebuild after Firebase config fails on a long Gradle-cache header path on Windows; earlier native build passed but current phone release remains unverified. User has been asked whether hosting is local-only, purchased but undeployed, or already public. Public API/admin/site URLs and real-device testing are next blockers. Expo interactive credentials session was exited after confirmed assignment.
+
+
+## Firebase active and Android client configured
+
+- Verified Firebase project rv-brothers-admin-2026 ACTIVE under services.rvgroup@gmail.com after owner console setup. Registered com.rvbrothers.admin, app ID 1:45840732426:android:bdebfb90d58dc1fb00aaf3. Downloaded/validated ignored google-services.json; uploaded protected GOOGLE_SERVICES_JSON file variables to Expo development/preview via env:set. Added local fallback and explicit build environments.
+- Mobile TypeScript and scripts/verify-firebase-config.cjs passed. Regenerated native Android files with Firebase config and reapplied Windows CMake helper; earlier debug APK needs rebuilding. Sandbox native-file cleanup failed initially and succeeded with verified-target elevated access. No source/genuine data was removed.
+- Owner action pending: Generate private key in Firebase Service Accounts and save as mobile-admin/.credentials/fcm-service-account.json (folder and key patterns excluded from Git and EAS archives). Then configure FCM V1 in Expo credentials; never print/upload the private key into chat. Public backend URLs/scheduler, email delivery and physical-device verification still pending. No billing/deployment enabled.
+
+
+## Firebase setup and local native build
+
+- Firebase CLI sign-in verified as services.rvgroup@gmail.com; existing project list was empty. Created underlying Google Cloud project rv-brothers-admin-2026, but addFirebase failed with 403. Owner accepted terms; activation still denied. A temporary 429 provisioning quota was observed; retries paused between attempts. Owner now needs to use Firebase console > Create a project > Add Firebase to Google Cloud project > existing RV-Brothers-Admin. Do not create duplicates. Android registration attempt failed while Firebase activation was incomplete; no config/key obtained.
+- Native x86_64 debug APK now builds successfully (479 Gradle tasks). Initial worker timeout resolved by --max-workers=2 --no-parallel; Windows path failure resolved by mobile-admin/scripts/windows-android-paths.cjs and workspace-local CMake staging. The APK is a development client, not a phone release. Emulator is awaiting normal ADB authorization; native UI verification remains pending. No billing, private key or deployment configured.
+
+
+## Expo project linked
+
+- Verified owner sign-in and created @rv-group/rv-brothers-admin under the existing business organization. Public project ID a2d9fcc7-79b2-4612-a15f-7be398f7032f is in mobile-admin/app.config.ts and .env.example. EAS project:info confirms linkage; mobile TypeScript passed.
+- Dynamic app configuration required manual project ID wiring after remote creation; no duplicate project was created. No billing, cloud builds, signing credentials or deployment enabled. Firebase sign-in/connection remains the next owner action. Native Android build remains running.
+
+
+## Android admin companion — implementation and setup in progress
+
+- Added independent Expo/React Native Android app and restricted native API. Orders/shipments/cancellations, product and SKU stock views/count updates, review moderation, enquiry status/notes/queued email replies and activity/push navigation are implemented. Advanced returns/refund administration links to desktop. No arbitrary product mutations are allowed.
+- Added WEB/MOBILE session/challenge isolation and migration 20261223000100_android_admin, applied only locally. Public submissions/confirmed orders write deduplicated events; a new finite process-admin-push job performs eligible-device fanout, retries and receipts. Generic payloads omit customer information.
+- Mobile TypeScript/Android JS export, backend/admin builds, targeted lint and rolled-back security/service integration tests passed. Mobile dependency audit is clean. Android native build is running; no APK/physical push validation claimed. Existing genuine data/account preferences unchanged.
+- Owner requested help configuring services. Expo whoami says Not logged in; Firebase integration suggested but not confirmed connected. Owner was guided through Expo sign-up/login first. No cloud projects/keys/billing/deployment created. Continue account setup after owner signs in. See docs/ANDROID_ADMIN_APP.md.
+
+
+## Optional administrator MFA
+
+- Implemented self-service MFA ON/OFF in My Account, linked from Security. OFF accounts sign in with email/password and valid server-side sessions; ON accounts retain the MFA challenge flow. No existing account preference was automatically changed; unenrolled accounts start OFF.
+- Changes require current password; disabling additionally verifies a fresh authenticator code, revokes sessions/challenges and removes authenticator/recovery credentials. Enabling completes the existing QR/code/recovery flow before setting ON and revokes earlier sessions. Rate-limited, origin-checked, audited and self-only.
+- Admin/backend typechecks and builds, admin/targeted backend lint and rolled-back database integration tests passed. Backend retains existing filesystem-tracing warnings. Authenticated browser UI verification pending. SMTP/Turnstile secret modifications still require their separate MFA step-up. See ADMIN_PASSWORD_RECOVERY.md.
+
+
+## Administrator email updated
+
+- Owner explicitly authorized the active studioelemento account email change to services.rvgroup@gmail.com in the local rvbrothers database. Transaction audited; verified old address absent and new address unique/ACTIVE. Password hash, roles, MFA credential and recovery codes are unchanged. Existing sessions/challenges/action links invalidated and email verification cleared.
+- scripts/change-owner-admin-email.ts defaults to read-only and requires --apply with a loopback/local-database guard. Targeted lint passed. SMTP remains DEV_CAPTURE and ADMIN_URL unset; no external email sent. No production changes.
+
+
+## Admin password recovery
+
+- Connected password reset issuance to the existing sensitive notification outbox and branded template. Delivery uses the existing process-notifications scheduled job, with expired-link scrubbing. Reset completion atomically claims the token, invalidates other reset links and revokes sessions; MFA remains required.
+- Read-only local inspection: services.rvgroup@gmail.com is not an admin account, transport is DEV_CAPTURE, ADMIN_URL unset. No email sent, account changed or database schema changed. Owner account association and live SMTP setup remain pending. See docs/ADMIN_PASSWORD_RECOVERY.md.
+- Backend typecheck/build, targeted lint, admin lint/build and synthetic recovery tests passed. Backend build retains existing filesystem-tracing warnings in invoice/storage code. External delivery and real-account end-to-end reset remain unverified.
+
+
 ## Mobile interaction motion
 
 - Added mobile page-entry glide, tactile button presses, staggered navigation links, submenu reveals and coordinated cookie/dialog presentation. Native navigation dialogs animate dismissal where discrete CSS transitions are supported; other browsers retain immediate native dismissal. Cart timing stays aligned with its existing 260ms close lifecycle. No navigation interception, new dependencies or workflow changes.

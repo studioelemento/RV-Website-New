@@ -81,7 +81,7 @@ export function TokenPasswordForm({ mode, initialToken }: TokenPasswordFormProps
           <CheckCircle2 size={18} style={{ flexShrink: 0, marginTop: "0.1rem" }} aria-hidden="true" />
           <span>
             {mode === "activate"
-              ? "Your administrator account is now active. Sign in to complete mandatory two-factor authenticator enrolment."
+              ? "Your administrator account is now active. Sign in, then manage two-factor authentication in My Account."
               : "Your administrator password has been updated and all prior sessions were revoked. Sign in with your new password."}
           </span>
         </div>

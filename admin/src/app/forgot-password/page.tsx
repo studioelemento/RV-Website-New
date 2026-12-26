@@ -24,7 +24,7 @@ export default async function AdminForgotPasswordPage() {
   return (
     <AdminAuthShell
       title="Password Recovery"
-      subtitle="Enter your administrator email address. Password recovery preserves mandatory two-factor authentication."
+      subtitle="Enter your administrator email address. Password recovery preserves your current MFA setting."
     >
       <ForgotPasswordForm />
     </AdminAuthShell>

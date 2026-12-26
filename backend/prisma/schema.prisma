@@ -1670,6 +1670,7 @@ model AdminAuthChallenge {
   adminUser   AdminUser             @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
   tokenHash   String                @unique @db.Char(64)
   purpose     AdminChallengePurpose
+  channel     String                @default("WEB") @db.VarChar(16)
   expiresAt   DateTime
   consumedAt  DateTime?
   createdAt   DateTime              @default(now())
@@ -1682,6 +1683,7 @@ model AdminSession {
   adminUserId      String    @db.VarChar(30)
   adminUser        AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
   tokenHash        String    @unique @db.Char(64)
+  channel          String    @default("WEB") @db.VarChar(16)
   expiresAt        DateTime
   idleExpiresAt    DateTime
   revokedAt        DateTime?
@@ -2429,4 +2431,46 @@ model UrlRedirect {
   updatedAt        DateTime @updatedAt
 
   @@index([isActive])
+}
+
+// Android installations are bound to a session so logout/expiry stops push delivery.
+model AdminPushDevice {
+  id          String   @id @default(cuid()) @db.VarChar(30)
+  adminUserId String   @db.VarChar(30)
+  sessionId   String   @db.VarChar(30)
+  pushToken   String   @unique @db.VarChar(255)
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([adminUserId, enabled])
+  @@index([sessionId])
+}
+
+model AdminMobileEvent {
+  id         String   @id @default(cuid()) @db.VarChar(30)
+  eventKey   String   @unique @db.VarChar(180)
+  kind       String   @db.VarChar(20)
+  recordId   String   @db.VarChar(30)
+  createdAt  DateTime @default(now())
+  expandedAt DateTime?
+  deliveries AdminPushDelivery[]
+  @@index([createdAt])
+}
+
+model AdminPushDelivery {
+  id             String   @id @default(cuid()) @db.VarChar(30)
+  eventId        String   @db.VarChar(30)
+  event          AdminMobileEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  deviceId       String   @db.VarChar(30)
+  sessionId      String   @db.VarChar(30)
+  status         String   @default("PENDING") @db.VarChar(24)
+  attempts       Int      @default(0)
+  nextAttemptAt  DateTime @default(now())
+  leaseUntil     DateTime?
+  ticketId       String?  @db.VarChar(180)
+  lastError      String?  @db.VarChar(160)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  @@unique([eventId, deviceId])
+  @@index([status, nextAttemptAt])
 }

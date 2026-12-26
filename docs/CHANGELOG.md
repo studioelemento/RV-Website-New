@@ -1,5 +1,83 @@
 # Changelog
 
+## 2026-12-26 — Simple-English hosting and app release manuals
+
+- Added detailed Hostinger Cloud and Capacitor Android go-live guides with owner/developer steps, configuration tables, data/media/key preservation, email/password recovery, ten cron jobs, FCM, signed APK/AAB distribution, testing, update and rollback instructions.
+- Linked the manuals from project/app documentation and corrected stale deployment-reference migration/job counts, optional MFA and managed-host assumptions. Recorded preview-gate, startup-port, provisioning and storage/tooling launch requirements without changing application behavior or deploying.
+
+## 2026-12-26 — Capacitor administrator companion
+
+- Added a separate Android-first Capacitor app with password/MFA, order management, product/stock views and protected stock updates, review moderation/replies, enquiries and notification activity. Added polished responsive UI, fluid transitions and an isolated fictional demo mode for client walkthroughs.
+- Added direct FCM device registration and server delivery alongside Expo, using existing authorization/queue rules and server-only Google OAuth credentials. Registered the distinct Capacitor package in existing Firebase; no new migration or production configuration enabled.
+- Repaired interrupted SDK 36 metadata and built/installed both internal APKs. Isolated the demo under its own Android package, added explicit loopback-only emulator mode and reproducible build scripts, disabled bridge logging and bundled notices.
+- Verified genuine owner sign-in/read-only sections, native encrypted storage/session restoration, real background/closed-app FCM test alerts and authenticated record links. Web/native workflows and backend rolled-back verification passed without changing commercial records or sending customer email. Hosting/scheduling, production signing and physical-phone tests remain release steps; unchanged Prisma/mysql2 advisory recorded.
+
+## 2026-12-25 — Android navigation icons
+
+- Replaced text symbols with density-aware Lucide clipboard, package, rating-star and chat icons. Retained tab labels, permissions, selection colours and navigation behaviour.
+- TypeScript and Android export passed; refreshed emulator screenshot visually verified. No new native dependencies.
+
+## 2026-12-25 — Android emulator screen verification
+
+- Installed the Firebase-integrated debug app after owner debugging approval. Corrected local manifest access by restarting Metro with normal SDK/cache access.
+- Verified sample login, tab navigation, orders/reviews/enquiries lists and product stock-detail display; saved emulator screenshots. Preview uses isolated fake records. No real database changes or live push/email delivery performed; release and physical-device tests pending.
+
+## 2026-12-25 — Firebase-integrated Android build
+
+- Corrected stale CMake staging paths; Firebase-integrated x86_64 development APK build passed (480 tasks).
+- Diagnosed competing Android debugging executables launched by the emulator and restarted the verified emulator with explicit SDK selection. No device wipe or system-wide setting changes; installation/UI verification pending.
+
+## 2026-12-24 — Local emulator preparation
+
+- Prepared an ignored short Gradle cache without deleting the original to address Windows dependency path lengths; native rebuild is in progress.
+- Verified independent mobile production API gating and browser-origin rejection. Owner confirmed local-only backend and no available phone; emulator authorization and physical-device verification remain pending.
+
+## 2026-12-24 — FCM V1 credential connected
+
+- Verified the owner-downloaded Firebase service-account file, stored it in the ignored credentials folder and connected it through Expo FCM V1 credentials. Confirmed assignment to the Android app without exposing private key material.
+- Public app/Firebase config checks and credential ignore checks passed. No live delivery, billing or production deployment performed; backend URLs and phone testing remain pending.
+
+
+## 2026-12-23 — Firebase Android configuration
+
+- Verified Firebase activation, registered Android client and configured the ignored Google client file in local app config plus Expo development/preview secret-file environments. Added safe config verification and protected credential-directory exclusions.
+- TypeScript/config checks and native regeneration passed. Server push credential and live notification testing remain pending; no billing or deployment enabled.
+
+
+## 2026-12-23 — Firebase account setup and native Android build
+
+- Verified Firebase business-account login and created the underlying Google Cloud project. Firebase activation is blocked by provider permission errors; no duplicate project, private push key, billing or deployment created.
+- Built an x86_64 development APK successfully and added a repeatable local Windows CMake path helper. Phone release and UI/push verification remain pending.
+
+
+## 2026-12-23 — Expo project setup
+
+- Created and linked @rv-group/rv-brothers-admin to the Android app configuration; verified linkage and mobile TypeScript. Firebase authentication remains pending; no private credentials or paid billing configured.
+
+
+## 2026-12-23 — Android admin companion foundation
+
+- Added native app, scoped mobile authentication/API, order fulfilment/cancellation, read-only product details with stock-count updates, review moderation and enquiry replies. Added transactional activity events and permission-filtered push delivery/receipt job.
+- Added local-only additive migration, channel isolation tests and setup documentation. Cloud identity/push credentials, public deployment and signed-device verification remain pending. No external push/email sent by tests.
+
+
+## 2026-12-23 — Optional administrator MFA
+
+- Added self-service ON/OFF controls with password/code confirmation, audit/rate limiting and session revocation. Added password-only login and secure session-cookie relay for OFF accounts; retained MFA verification for ON accounts. Updated account/security/auth wording.
+- Existing account settings unchanged. Real service/database integration test rolled back all synthetic data; builds/typechecks/lint passed.
+
+
+## 2026-12-23 — Owner administrator email
+
+- Changed existing local studioelemento administrator to services.rvgroup@gmail.com on owner instruction, with audit entry and post-update checks. Preserved password/permissions/MFA; revoked existing sessions and recovery links. No external email sent.
+
+
+## 2026-12-23 — Admin password recovery
+
+- Wired reset requests to the existing branded sensitive-email outbox; added expiry scrubbing and atomic single-use reset consumption with session revocation. Clarified the recovery button and documented workflow/setup blockers.
+- No live reset email sent or administrator account changed.
+
+
 ## 2026-12-23 — Mobile interaction motion
 
 - Added mobile page-entry glide, navigation entrance/exit transitions, staggered menu links, press feedback and coordinated popup entrances without changing business logic or adding dependencies.

@@ -1,5 +1,41 @@
 # Development status
 
+- Simple-English Hostinger Cloud and Capacitor Android go-live manuals are available as `HOSTINGER_CLOUD_STEP_BY_STEP.md` and `CAPACITOR_ANDROID_GO_LIVE_STEP_BY_STEP.md`. Include staging/data/media/key transfer, three web apps, email/push cron, DNS, release signing, staff APK distribution, optional Play release, updates and recovery. Current production preview gates/startup settings and target hosting/storage/tooling must be resolved before launch; no deployment or production app publication performed. Documentation validation is separate from live-environment verification.
+
+- Capacitor companion is technically verified locally: both APKs build/install, isolated client-demo package, native secure storage, genuine owner sign-in/read-only sections, session restoration and real background/closed-app FCM test notifications. Source/tests, web bundles and backend integration checks pass. Public hosting/scheduling, production signing and physical-phone checks remain release steps. See CAPACITOR_ADMIN_APP.md.
+
+- Android bottom tabs now use consistent clipboard/package/star/chat icons with accessible labels and existing selection colours. TypeScript, Android export and emulator visual check passed; screenshot saved. Workflow unchanged.
+
+- Android emulator authorized and app installed successfully. Sample-data login/navigation, orders/reviews/enquiries lists and product stock-detail display checked; screenshots saved. Current app is a synthetic preview on port 4019, not connected to real admin data. Live sign-in/actions, hosting and real-device push remain unverified.
+
+- Firebase-integrated emulator development APK builds successfully after fresh short-path CMake staging. Emulator debugging-tool conflict is being resolved; app installation, native UI and physical-phone push checks remain pending.
+
+- Owner confirmed local-only hosting and no Android phone. Emulator testing is in progress; normal debug authorization is pending. Short Gradle cache prepared and Firebase-integrated rebuild running. Mobile API production flag checks passed; deployment and real-device push verification remain pending.
+
+- FCM V1 service-account credential is verified and assigned in Expo to com.rvbrothers.admin; Firebase client config and protected build files are ready. Live backend hosting/URLs, scheduler and real-phone release/push testing remain pending. Current Firebase-integrated Windows native rebuild has a Gradle-cache path-length blocker.
+
+
+- Firebase activation and Android package registration are verified. Firebase client config is linked locally and stored securely for Expo development/preview builds; configuration verification and TypeScript passed. FCM V1 private credential remains pending owner download. Firebase-integrated native rebuild/live-device tests remain pending.
+
+
+- Native Android x86_64 debug APK build passed with local Windows CMake path adjustments. Firebase login is verified; Google Cloud project rv-brothers-admin-2026 exists, but Firebase activation remains blocked by 403 after terms acceptance. Owner console activation, Android registration/credentials and real-device push tests are pending.
+
+
+- Expo owner login verified; RV Brothers Admin linked under rv-group with public project ID saved and TypeScript checked. Firebase sign-in and notification credentials still pending. No paid billing or hosting deployment enabled.
+
+
+- Android companion source and restricted backend/push queue implemented; TypeScript/Android JS export, service tests and backend/admin builds passed. Local additive migration applied. Native APK build and live notification/device verification pending; owner needs Expo sign-in and Firebase connection. Details: ANDROID_ADMIN_APP.md.
+
+
+- Admin MFA can now be switched ON/OFF in My Account. OFF permits email/password sign-in; ON requires verification. Existing accounts unchanged. Typechecks/builds/lint and rolled-back integration tests passed; authenticated browser verification pending.
+
+
+- Existing active owner administrator now uses services.rvgroup@gmail.com in the local database; password, permissions and MFA preserved and sessions revoked. Reset email delivery still awaits live SMTP, admin URL and scheduler configuration.
+
+
+- Admin Forgot Password now queues branded reset mail; expiry handling and atomic token consumption verified with synthetic tests. Local target email is not registered and SMTP is development capture, so Gmail delivery remains blocked. See ADMIN_PASSWORD_RECOVERY.md.
+
+
 - Mobile interaction motion enhanced across page entries, navigation, buttons, submenus and popups. Existing cart close timing preserved; reduced motion verified. Website lint/build and browser interaction checks passed. Physical-device smoothness remains unmeasured.
 
 

@@ -10,7 +10,14 @@ The stack uses React, Next.js App Router, TypeScript, Node.js, Tailwind CSS, Pri
 | `backend/` | Node.js Route Handlers, services, and central Prisma configuration |
 | `admin/` | Administration Next.js App Router portal (port `3002`, no direct DB access) |
 | `shared/` | Shared TypeScript contracts, constants, and validation utilities |
+| `capacitor-mobileapp/` | Separate Capacitor Android admin companion and isolated client demonstration |
 | `docs/` | Requirements, design, architecture, roadmap, and development records |
+
+## Deployment guides
+
+Start with the [Hostinger Cloud guide in simple English](docs/HOSTINGER_CLOUD_STEP_BY_STEP.md). Then use the [Capacitor Android release guide](docs/CAPACITOR_ANDROID_GO_LIVE_STEP_BY_STEP.md) to configure the live backend, build/sign the app and distribute it to staff or through Google Play. The guides cover backups, data migration, email/push schedules, testing, updates and recovery.
+
+The current source still needs the production gate/startup checks identified in the Hostinger guide. These documents do not mean hosting deployment or a production app release has been completed.
 
 ## Local setup
 

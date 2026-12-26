@@ -56,6 +56,12 @@ function wrapBrandedEmail(heading: string, innerHtml: string, cta?: { label: str
 }
 
 export const DEFAULT_EMAIL_TEMPLATES: readonly TemplateDefinition[] = [
+  {
+    key: "ENQUIRY_REPLY", category: "CUSTOMER", name: "Enquiry Response", isEssential: true,
+    subject: "RV Brothers response — {{reference}}",
+    allowedPlaceholders: ["reference", "message"],
+    bodyHtml: wrapBrandedEmail("A response to your enquiry", "<p>Enquiry reference: {{reference}}</p><p style=\"white-space:pre-wrap\">{{message}}</p>"),
+  },
   // 12 Customer notifications
   {
     key: "ORDER_CONFIRMED",

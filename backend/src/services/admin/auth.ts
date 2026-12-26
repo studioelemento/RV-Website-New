@@ -12,6 +12,7 @@ import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import {
   adminAbsoluteTimeoutMs,
   adminIdleTimeoutMs,
+  getAllowedAdminOrigin,
 } from "@/security/admin-config";
 import {
   buildTotpUri,
@@ -28,6 +29,7 @@ import {
 } from "@/security/admin-crypto";
 import { recordAdminAuditEvent } from "./audit";
 import { loadAdminProfile, seedRbacCatalogue } from "./permissions";
+import { enqueueBrandedNotification } from "@/services/notifications/delivery";
 
 const ISSUER_NAME = "RV Brothers Admin";
 
@@ -37,8 +39,10 @@ export async function loginAdminWithPassword(
   correlationId: string | null,
   db: PrismaClient = getPrisma(),
   now = new Date(),
+  channel: "WEB" | "MOBILE" = "WEB",
 ): Promise<
-  | ({ ok: true; challengeToken: string } & AdminLoginResponseDto)
+  | ({ ok: true; challengeToken: string } & Exclude<AdminLoginResponseDto, { step: "AUTHENTICATED" }>)
+  | { ok: true; step: "AUTHENTICATED"; sessionToken: string; state: AdminSessionStateDto }
   | { ok: false; code: "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE"; message: string }
 > {
   const email = normalizeAdminEmail(rawEmail);
@@ -143,6 +147,19 @@ export async function loginAdminWithPassword(
     };
   }
 
+  if (!user.mfaEnabled) {
+    return db.$transaction(async (tx) => {
+      const current = await tx.adminUser.updateMany({
+        where: { id: user.id, status: "ACTIVE", mfaEnabled: false, passwordHash: user.passwordHash },
+        data: { lastLoginAt: now, failedLoginAttempts: 0, lockedUntil: null },
+      });
+      if (current.count !== 1) return { ok: false as const, code: "INVALID_CREDENTIALS" as const, message: "Account security settings changed. Please sign in again." };
+      const rotated = await createRotatedAdminSession(tx, user.id, null, now, channel);
+      await recordAdminAuditEvent({ adminUserId: user.id, actorEmail: user.email, eventType: "ADMIN_LOGIN_PASSWORD_SUCCESS", outcome: "SUCCESS", correlationId }, tx);
+      return { ok: true as const, step: "AUTHENTICATED" as const, ...rotated };
+    });
+  }
+
   const challengeToken = generateOpaqueAdminToken();
   const challengeExpiresAt = new Date(
     now.getTime() + adminSecurityDefaults.mfaChallengeMinutes * 60_000,
@@ -159,6 +176,7 @@ export async function loginAdminWithPassword(
         adminUserId: user.id,
         tokenHash: hashAdminToken(challengeToken),
         purpose,
+        channel,
         expiresAt: challengeExpiresAt,
       },
     });
@@ -187,6 +205,7 @@ export async function getMfaEnrolmentSetup(
   challengeToken: string,
   db: PrismaClient = getPrisma(),
   now = new Date(),
+  channel: "WEB" | "MOBILE" = "WEB",
 ): Promise<{ ok: true; setup: AdminMfaSetupDto } | { ok: false; message: string }> {
   const challenge = await db.adminAuthChallenge.findUnique({
     where: { tokenHash: hashAdminToken(challengeToken) },
@@ -199,6 +218,7 @@ export async function getMfaEnrolmentSetup(
 
   if (
     !challenge
+    || challenge.channel !== channel
     || challenge.purpose !== "MFA_ENROLMENT"
     || challenge.consumedAt !== null
     || challenge.expiresAt <= now
@@ -275,6 +295,7 @@ async function createRotatedAdminSession(
   adminUserId: string,
   userAgentSummary: string | null,
   now: Date,
+  channel: "WEB" | "MOBILE" = "WEB",
 ): Promise<{ sessionToken: string; state: AdminSessionStateDto }> {
   await seedRbacCatalogue(tx);
   const sessionToken = generateOpaqueAdminToken();
@@ -284,6 +305,7 @@ async function createRotatedAdminSession(
   const created = await tx.adminSession.create({
     data: {
       adminUserId,
+      channel,
       tokenHash: hashAdminToken(sessionToken),
       idleExpiresAt,
       expiresAt,
@@ -317,6 +339,7 @@ export async function completeMfaEnrolment(
   correlationId: string | null,
   db: PrismaClient = getPrisma(),
   now = new Date(),
+  channel: "WEB" | "MOBILE" = "WEB",
 ): Promise<
   | { ok: true; sessionToken: string; recoveryCodes: string[]; state: AdminSessionStateDto }
   | { ok: false; code: "CHALLENGE_INVALID" | "INVALID_OTP" | "OTP_REPLAYED"; message: string }
@@ -329,6 +352,7 @@ export async function completeMfaEnrolment(
 
     if (
       !challenge
+      || challenge.channel !== channel
       || challenge.purpose !== "MFA_ENROLMENT"
       || challenge.consumedAt !== null
       || challenge.expiresAt <= now
@@ -392,7 +416,8 @@ export async function completeMfaEnrolment(
       data: { consumedAt: now },
     });
 
-    const rotated = await createRotatedAdminSession(tx, challenge.adminUserId, userAgentSummary, now);
+    await tx.adminSession.updateMany({ where: { adminUserId: challenge.adminUserId, revokedAt: null }, data: { revokedAt: now, revocationReason: "MFA_ENABLED" } });
+    const rotated = await createRotatedAdminSession(tx, challenge.adminUserId, userAgentSummary, now, channel);
 
     await recordAdminAuditEvent(
       {
@@ -422,6 +447,7 @@ export async function verifyMfaChallenge(
   correlationId: string | null,
   db: PrismaClient = getPrisma(),
   now = new Date(),
+  channel: "WEB" | "MOBILE" = "WEB",
 ): Promise<
   | { ok: true; sessionToken: string; state: AdminSessionStateDto }
   | { ok: false; code: "CHALLENGE_INVALID" | "MFA_LOCKED" | "INVALID_OTP" | "OTP_REPLAYED"; message: string }
@@ -434,6 +460,7 @@ export async function verifyMfaChallenge(
 
     if (
       !challenge
+      || challenge.channel !== channel
       || challenge.purpose !== "MFA_VERIFICATION"
       || challenge.consumedAt !== null
       || challenge.expiresAt <= now
@@ -567,7 +594,7 @@ export async function verifyMfaChallenge(
       data: { consumedAt: now },
     });
 
-    const rotated = await createRotatedAdminSession(tx, challenge.adminUserId, userAgentSummary, now);
+    const rotated = await createRotatedAdminSession(tx, challenge.adminUserId, userAgentSummary, now, channel);
 
     await recordAdminAuditEvent(
       {
@@ -592,6 +619,7 @@ export async function validateAdminSession(
   sessionToken: string,
   db: PrismaClient = getPrisma(),
   now = new Date(),
+  channel: "WEB" | "MOBILE" = "WEB",
 ): Promise<AdminSessionStateDto | null> {
   const session = await db.adminSession.findUnique({
     where: { tokenHash: hashAdminToken(sessionToken) },
@@ -604,11 +632,11 @@ export async function validateAdminSession(
 
   if (
     !session
+    || session.channel !== channel
     || session.revokedAt !== null
     || session.expiresAt <= now
     || session.idleExpiresAt <= now
     || session.adminUser.status !== "ACTIVE"
-    || !session.adminUser.mfaEnabled
   ) {
     return null;
   }
@@ -752,7 +780,7 @@ export async function requestAdminPasswordReset(
 ): Promise<{ genericMessage: string; devResetToken?: string }> {
   const email = normalizeAdminEmail(rawEmail);
   const genericMessage =
-    "If an active administrator account exists for this email address, password recovery instructions have been prepared.";
+    "If an active administrator account exists for this email address, a password reset link will be emailed to it. Check your inbox and spam folder.";
 
   const user = await db.adminUser.findUnique({
     where: { email },
@@ -776,6 +804,8 @@ export async function requestAdminPasswordReset(
   const expiresAt = new Date(
     now.getTime() + adminSecurityDefaults.passwordResetTokenMinutes * 60_000,
   );
+  const resetUrl = new URL("/reset-password", getAllowedAdminOrigin());
+  resetUrl.searchParams.set("token", rawToken);
 
   await db.$transaction(async (tx) => {
     await tx.adminActionToken.create({
@@ -786,6 +816,20 @@ export async function requestAdminPasswordReset(
         expiresAt,
       },
     });
+    const notification = await enqueueBrandedNotification({
+      eventKey: `admin-password-reset:${hashAdminToken(rawToken)}`,
+      eventType: "ADMIN_PASSWORD_RESET",
+      templateKey: "ADMIN_PASSWORD_RESET",
+      targetEmail: user.email,
+      isSensitive: true,
+      variables: {
+        adminName: "Administrator",
+        resetUrl: resetUrl.toString(),
+        expiryMinutes: adminSecurityDefaults.passwordResetTokenMinutes,
+        expiresAt: expiresAt.toISOString(),
+      },
+    }, tx);
+    if (!notification.created) throw new Error("Unable to queue administrator recovery email.");
     await recordAdminAuditEvent(
       {
         adminUserId: user.id,
@@ -831,13 +875,18 @@ export async function completeAdminPasswordReset(
 
   const passwordHash = await hashAdminPassword(newPassword);
 
-  await db.$transaction(async (tx) => {
+  const completed = await db.$transaction(async (tx) => {
+    const consumed = await tx.adminActionToken.updateMany({
+      where: { id: tokenRecord.id, consumedAt: null, expiresAt: { gt: now } },
+      data: { consumedAt: now },
+    });
+    if (consumed.count !== 1) return false;
     await tx.adminUser.update({
       where: { id: tokenRecord.adminUserId },
       data: { passwordHash, passwordChangedAt: now, failedLoginAttempts: 0, lockedUntil: null },
     });
-    await tx.adminActionToken.update({
-      where: { id: tokenRecord.id },
+    await tx.adminActionToken.updateMany({
+      where: { adminUserId: tokenRecord.adminUserId, purpose: "PASSWORD_RESET", consumedAt: null },
       data: { consumedAt: now },
     });
     await tx.adminSession.updateMany({
@@ -854,8 +903,10 @@ export async function completeAdminPasswordReset(
       },
       tx,
     );
+    return true;
   });
 
+  if (!completed) return { ok: false, message: "Password recovery token is invalid or expired." };
   return { ok: true };
 }
 
@@ -913,4 +964,48 @@ export async function activateAdminAccount(
   });
 
   return { ok: true };
+}
+
+/** Self-service MFA preference changes require current-password verification. */
+export async function changeAdminMfa(
+  adminUserId: string,
+  enabled: boolean,
+  currentPassword: string,
+  otpCode: string,
+  correlationId: string | null,
+  db: PrismaClient = getPrisma(),
+  now = new Date(),
+): Promise<{ ok: true; enabled: false } | { ok: true; enabled: false; challengeToken: string } | { ok: false; message: string }> {
+  return db.$transaction(async (tx) => {
+    const user = await tx.adminUser.findUnique({ where: { id: adminUserId }, include: { mfaCredential: true } });
+    if (!user || user.status !== "ACTIVE" || !user.passwordHash || !await verifyAdminPassword(currentPassword, user.passwordHash)) {
+      await recordAdminAuditEvent({ adminUserId, eventType: "ADMIN_MFA_PREFERENCE_DENIED", outcome: "FAILURE", correlationId }, tx);
+      return { ok: false, message: "Current password or verification code is invalid." };
+    }
+    if (enabled === user.mfaEnabled) return { ok: false, message: "MFA is already in that state. Refresh My Account." };
+    const locked = await tx.adminUser.updateMany({ where: { id: user.id, status: "ACTIVE", passwordHash: user.passwordHash, mfaEnabled: user.mfaEnabled }, data: { mfaEnabled: user.mfaEnabled } });
+    if (locked.count !== 1) return { ok: false, message: "Security settings changed. Please sign in again." };
+    if (!enabled) {
+      const cred = user.mfaCredential;
+      if (!cred || (cred.mfaLockedUntil && cred.mfaLockedUntil > now)) return { ok: false, message: "Authenticator verification unavailable or temporarily locked." };
+      const secret = decryptMfaSecret(cred.encryptedSecret, cred.encryptionIv, cred.encryptionTag);
+      const check = verifyTotpCode(secret, otpCode, cred.lastUsedTotpStep, now.getTime());
+      if (!check.valid) {
+        await recordAdminAuditEvent({ adminUserId, eventType: "ADMIN_MFA_PREFERENCE_DENIED", outcome: "FAILURE", correlationId }, tx);
+        return { ok: false, message: "Invalid or already-used authenticator code. Wait for a fresh code and try again." };
+      }
+      await tx.adminUser.update({ where: { id: user.id }, data: { mfaEnabled: false, mfaEnrolledAt: null } });
+      await tx.adminMfaRecoveryCode.deleteMany({ where: { adminUserId } });
+      await tx.adminMfaCredential.deleteMany({ where: { adminUserId } });
+      await tx.adminSession.updateMany({ where: { adminUserId, revokedAt: null }, data: { revokedAt: now, revocationReason: "MFA_DISABLED" } });
+    }
+    await tx.adminAuthChallenge.updateMany({ where: { adminUserId, consumedAt: null }, data: { consumedAt: now } });
+    let challengeToken: string | undefined;
+    if (enabled) {
+      challengeToken = generateOpaqueAdminToken();
+      await tx.adminAuthChallenge.create({ data: { adminUserId, tokenHash: hashAdminToken(challengeToken), purpose: "MFA_ENROLMENT", expiresAt: new Date(now.getTime() + adminSecurityDefaults.mfaChallengeMinutes * 60_000) } });
+    }
+    await recordAdminAuditEvent({ adminUserId, actorEmail: user.email, eventType: enabled ? "ADMIN_MFA_ENABLE_REQUESTED" : "ADMIN_MFA_DISABLED", outcome: "SUCCESS", correlationId }, tx);
+    return { ok: true, enabled: false, ...(challengeToken ? { challengeToken } : {}) };
+  });
 }

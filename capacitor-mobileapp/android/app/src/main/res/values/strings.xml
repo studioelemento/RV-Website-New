@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">RV Brothers Workspace</string>
+    <string name="title_activity_main">RV Brothers Workspace</string>
+    <string name="package_name">com.rvbrothers.admin.capacitor</string>
+    <string name="custom_url_scheme">com.rvbrothers.admin.capacitor</string>
+</resources>

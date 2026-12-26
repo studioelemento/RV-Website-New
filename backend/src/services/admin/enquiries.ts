@@ -19,7 +19,7 @@ const ALLOWED_CATEGORIES = new Set([
 ]);
 
 export async function listAdminEnquiries(
-  params: { status?: string; category?: string; search?: string },
+  params: { id?: string; status?: string; category?: string; search?: string },
   db: PrismaClient = getPrisma(),
 ): Promise<AdminEnquiryListItemDto[]> {
   const statusFilter = params.status && ALLOWED_STATUSES.has(params.status) ? (params.status as EnquiryStatus) : undefined;
@@ -27,6 +27,7 @@ export async function listAdminEnquiries(
 
   const rows = await db.enquiry.findMany({
     where: {
+      ...(params.id ? { id: params.id } : {}),
       ...(statusFilter ? { status: statusFilter } : {}),
       ...(catFilter ? { category: catFilter } : {}),
       ...(params.search?.trim()

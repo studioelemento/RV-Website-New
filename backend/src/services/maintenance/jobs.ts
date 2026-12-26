@@ -8,8 +8,10 @@ import { runExpiryAndPrivacyCleanup } from "@/services/maintenance/cleanup";
 import { processNotificationDeliveryBatch } from "@/services/notifications/delivery";
 import { cleanupExpiredTrackingTokens } from "@/services/orders/tracking";
 import { publishDueScheduledArticles } from "@/services/admin/articles";
+import { processAdminPush } from "@/services/mobile/push";
 
 export const SCHEDULED_JOB_DEFINITIONS = [
+  { jobName: "process-admin-push", label: "Android Admin Push", recommendedSchedule: "* * * * *", description: "Dispatches permission-filtered admin alerts and checks provider receipts." },
   {
     jobName: "expire-reservations",
     label: "Expire Stock Reservations",
@@ -134,6 +136,10 @@ export async function runScheduledJob(
           db.orderRefund.count({ where: { status: { in: ["APPROVED", "AWAITING_INITIATION"] }, initiationDeadlineAt: { lte: now } } }),
         ]);
         summary = { awaitingInitiation: awaiting, processing, overdueDeadline: overdue };
+        break;
+      }
+      case "process-admin-push": {
+        summary = await processAdminPush(db, now);
         break;
       }
       case "process-notifications": {

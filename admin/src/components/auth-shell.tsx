@@ -29,7 +29,7 @@ export function AdminAuthShell({ title, subtitle, wide = false, children }: Admi
             Security, Access Control &amp; Operations
           </h2>
           <p className="admin-auth-brand-desc">
-            Restricted management workspace for authorised RV Brothers Business Consortium administrators. Two-factor authentication is mandatory for all sessions.
+            Restricted management workspace for authorised RV Brothers Business Consortium administrators. Manage two-factor authentication in My Account.
           </p>
         </div>
 

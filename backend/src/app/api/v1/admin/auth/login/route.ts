@@ -37,6 +37,7 @@ export async function POST(request: Request) {
     return adminFailure(status, result.code, result.message);
   }
 
+  if (result.step === "AUTHENTICATED") return adminSuccess({ step: result.step, sessionToken: result.sessionToken, state: result.state });
   return adminSuccess({
     step: result.step,
     challengeExpiresAt: result.challengeExpiresAt,

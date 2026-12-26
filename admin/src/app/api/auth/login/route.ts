@@ -1,4 +1,4 @@
-import { adminChallengeCookieName, adminSecurityDefaults } from "@shared/admin";
+import { adminChallengeCookieName, adminSessionCookieName, adminSecurityDefaults } from "@shared/admin";
 import { adminCookieOptions, relayAdminBackend } from "@/lib/backend-relay";
 import { adminNoStoreJson, ensureAdminRelayEnabled, readRelayBody } from "@/lib/relay-route";
 
@@ -25,10 +25,18 @@ export async function POST(request: Request) {
   }
 
   const data = relayed.payload.data as {
-    step: "MFA_ENROLMENT_REQUIRED" | "MFA_VERIFICATION_REQUIRED";
+    step: "AUTHENTICATED" | "MFA_ENROLMENT_REQUIRED" | "MFA_VERIFICATION_REQUIRED";
+    sessionToken: string;
     challengeExpiresAt: string;
     challengeToken: string;
   };
+
+  if (data.step === "AUTHENTICATED") {
+    const response = adminNoStoreJson({ ok: true, data: { step: data.step } }, 200);
+    response.cookies.set(adminSessionCookieName, data.sessionToken, adminCookieOptions(adminSecurityDefaults.absoluteTimeoutHours * 3600));
+    response.cookies.delete(adminChallengeCookieName);
+    return response;
+  }
 
   const response = adminNoStoreJson(
     {
