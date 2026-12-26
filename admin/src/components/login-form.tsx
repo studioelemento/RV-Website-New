@@ -9,10 +9,12 @@ import { PasswordField } from "./password-field";
 type LoginResult =
   | {
       ok: true;
-      data: {
-        step: "MFA_ENROLMENT_REQUIRED" | "MFA_VERIFICATION_REQUIRED";
-        challengeExpiresAt: string;
-      };
+      data:
+        | { step: "AUTHENTICATED" }
+        | {
+            step: "MFA_ENROLMENT_REQUIRED" | "MFA_VERIFICATION_REQUIRED";
+            challengeExpiresAt: string;
+          };
     }
   | {
       ok: false;
@@ -57,7 +59,9 @@ export function LoginForm() {
         return;
       }
 
-      if (payload.data.step === "MFA_ENROLMENT_REQUIRED") {
+      if (payload.data.step === "AUTHENTICATED") {
+        router.push("/");
+      } else if (payload.data.step === "MFA_ENROLMENT_REQUIRED") {
         router.push("/mfa/enrol");
       } else {
         router.push("/mfa/verify");

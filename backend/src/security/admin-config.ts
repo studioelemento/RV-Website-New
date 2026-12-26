@@ -4,6 +4,10 @@ import { adminSecurityDefaults } from "@shared/admin";
 
 const DEV_ONLY_SEED = "rv-brothers-dev-only-nonprod-admin-key-material";
 
+export function isAdminMfaRequired(): boolean {
+  return process.env.ADMIN_MFA_REQUIRED === "true";
+}
+
 export function adminBackendEnabled(): boolean {
   return process.env.NODE_ENV === "development" || process.env.ENABLE_ADMIN_PREVIEW !== "false";
 }

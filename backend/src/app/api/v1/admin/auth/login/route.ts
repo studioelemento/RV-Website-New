@@ -31,10 +31,25 @@ export async function POST(request: Request) {
     return adminFailure(429, "RATE_LIMITED", "Too many login attempts. Please wait and try again.");
   }
 
-  const result = await loginAdminWithPassword(email, password, adminCorrelationId(request));
+  const result = await loginAdminWithPassword(
+    email,
+    password,
+    adminCorrelationId(request),
+    undefined,
+    undefined,
+    request.headers.get("user-agent"),
+  );
   if (!result.ok) {
     const status = result.code === "ACCOUNT_LOCKED" ? 423 : 401;
     return adminFailure(status, result.code, result.message);
+  }
+
+  if (result.step === "AUTHENTICATED") {
+    return adminSuccess({
+      step: "AUTHENTICATED",
+      sessionToken: result.sessionToken,
+      state: result.state,
+    });
   }
 
   return adminSuccess({

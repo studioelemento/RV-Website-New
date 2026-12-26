@@ -128,6 +128,9 @@ export type AdminMfaSetupDto = {
 
 export type AdminLoginResponseDto =
   | {
+      step: "AUTHENTICATED";
+    }
+  | {
       step: "MFA_ENROLMENT_REQUIRED";
       challengeExpiresAt: string;
     }

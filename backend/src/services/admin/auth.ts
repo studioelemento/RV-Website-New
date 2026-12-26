@@ -12,6 +12,7 @@ import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import {
   adminAbsoluteTimeoutMs,
   adminIdleTimeoutMs,
+  isAdminMfaRequired,
 } from "@/security/admin-config";
 import {
   buildTotpUri,
@@ -37,8 +38,10 @@ export async function loginAdminWithPassword(
   correlationId: string | null,
   db: PrismaClient = getPrisma(),
   now = new Date(),
+  userAgentSummary: string | null = null,
 ): Promise<
-  | ({ ok: true; challengeToken: string } & AdminLoginResponseDto)
+  | { ok: true; step: "AUTHENTICATED"; sessionToken: string; state: AdminSessionStateDto }
+  | { ok: true; step: "MFA_ENROLMENT_REQUIRED" | "MFA_VERIFICATION_REQUIRED"; challengeToken: string; challengeExpiresAt: string }
   | { ok: false; code: "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE"; message: string }
 > {
   const email = normalizeAdminEmail(rawEmail);
@@ -140,6 +143,34 @@ export async function loginAdminWithPassword(
       ok: false,
       code: "ACCOUNT_INACTIVE",
       message: "This administrator account is not currently active.",
+    };
+  }
+
+  if (!isAdminMfaRequired()) {
+    const rotated = await db.$transaction(async (tx) => {
+      await tx.adminUser.update({
+        where: { id: user.id },
+        data: { failedLoginAttempts: 0, lockedUntil: null, lastLoginAt: now },
+      });
+      const session = await createRotatedAdminSession(tx, user.id, userAgentSummary, now);
+      await recordAdminAuditEvent(
+        {
+          adminUserId: user.id,
+          actorEmail: user.email,
+          eventType: "ADMIN_LOGIN_PASSWORD_ONLY",
+          outcome: "SUCCESS",
+          correlationId,
+        },
+        tx,
+      );
+      return session;
+    });
+
+    return {
+      ok: true,
+      step: "AUTHENTICATED",
+      sessionToken: rotated.sessionToken,
+      state: rotated.state,
     };
   }
 

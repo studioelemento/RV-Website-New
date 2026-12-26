@@ -11,7 +11,8 @@ export async function requireAdminShellSession(): Promise<AdminSessionStateDto> 
   }
 
   const session = await getAdminServerSession();
-  if (!session || !session.authenticated || !session.admin.mfaEnabled) {
+  const mfaRequired = process.env.ADMIN_MFA_REQUIRED === "true";
+  if (!session || !session.authenticated || (mfaRequired && !session.admin.mfaEnabled)) {
     const cookieStore = await cookies();
     if (cookieStore.get(adminSessionCookieName)?.value) {
       redirect("/session-expired");
