@@ -14,7 +14,7 @@ const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function insightsFunctionalityEnabled(): boolean {
   return process.env.NODE_ENV === "development"
-    || (process.env.ENABLE_SITE_PREVIEW === "true" && process.env.ENABLE_INSIGHTS_PREVIEW === "true");
+    || (process.env.ENABLE_SITE_PREVIEW !== "false" && process.env.ENABLE_INSIGHTS_PREVIEW !== "false");
 }
 
 export function isValidArticleSlug(slug: string): boolean {

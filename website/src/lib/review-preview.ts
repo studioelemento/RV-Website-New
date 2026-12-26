@@ -8,7 +8,7 @@ export type CaptchaClientConfig = {
 
 export function reviewSubmissionEnabled() {
   return process.env.NODE_ENV === "development"
-    || (process.env.ENABLE_SITE_PREVIEW === "true" && process.env.ENABLE_REVIEW_PREVIEW === "true");
+    || (process.env.ENABLE_SITE_PREVIEW !== "false" && process.env.ENABLE_REVIEW_PREVIEW !== "false");
 }
 
 export function getCaptchaClientConfig(): CaptchaClientConfig {

@@ -5,7 +5,7 @@ import { adminSecurityDefaults } from "@shared/admin";
 const DEV_ONLY_SEED = "rv-brothers-dev-only-nonprod-admin-key-material";
 
 export function adminBackendEnabled(): boolean {
-  return process.env.NODE_ENV === "development" || process.env.ENABLE_ADMIN_PREVIEW === "true";
+  return process.env.NODE_ENV === "development" || process.env.ENABLE_ADMIN_PREVIEW !== "false";
 }
 
 export function getAllowedAdminOrigin(): string {

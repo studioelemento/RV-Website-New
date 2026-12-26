@@ -17,7 +17,7 @@ function adminOrigin(): string {
 }
 
 export function adminFeaturesEnabled(): boolean {
-  return process.env.NODE_ENV === "development" || process.env.ENABLE_ADMIN_PREVIEW === "true";
+  return process.env.NODE_ENV === "development" || process.env.ENABLE_ADMIN_PREVIEW !== "false";
 }
 
 export function adminCookieOptions(maxAgeSeconds: number) {

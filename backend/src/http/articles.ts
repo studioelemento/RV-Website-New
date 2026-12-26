@@ -4,7 +4,7 @@ import { failure, success } from "@/http/responses";
 export class ArticleQueryError extends Error {}
 
 export function articleBackendEnabled(): boolean {
-  return process.env.NODE_ENV === "development" || process.env.ENABLE_INSIGHTS_PREVIEW === "true";
+  return process.env.NODE_ENV === "development" || process.env.ENABLE_INSIGHTS_PREVIEW !== "false";
 }
 
 export async function articleGet<T>(query: () => Promise<T | null>) {

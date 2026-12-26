@@ -6,8 +6,7 @@ import { apiGetResult } from "./api";
 export function policiesFunctionalityEnabled(): boolean {
   return (
     process.env.NODE_ENV === "development"
-    || process.env.ENABLE_SITE_PREVIEW === "true"
-    || process.env.ENABLE_POLICY_PREVIEW === "true"
+    || (process.env.ENABLE_SITE_PREVIEW !== "false" && process.env.ENABLE_POLICY_PREVIEW !== "false")
   );
 }
 

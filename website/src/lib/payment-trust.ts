@@ -24,7 +24,7 @@ function configuredMethods(): PaymentMethodKey[] {
 
 export function getPaymentTrustConfig(): PaymentTrustConfig {
   const razorpayVerified = process.env.RAZORPAY_INTEGRATION_VERIFIED === "true";
-  const isPreviewContext = process.env.NODE_ENV === "development" || process.env.ENABLE_SITE_PREVIEW === "true";
+  const isPreviewContext = process.env.NODE_ENV === "development" || process.env.ENABLE_SITE_PREVIEW !== "false";
   const previewAllowed = process.env.ENABLE_PAYMENT_TRUST_PREVIEW !== "false";
 
   const enabled = razorpayVerified || (isPreviewContext && previewAllowed);
