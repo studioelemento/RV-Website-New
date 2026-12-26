@@ -57,7 +57,7 @@ Use `npm run prisma:deploy` with the migration account against the intended loca
 | `npm run prisma:deploy` | Apply reviewed migrations to the configured database |
 | `npm run admin:provision -- --confirm-super-admin` | Interactive owner-controlled Super Admin provisioning (see [admin account setup](docs/ADMIN_ACCOUNT_SETUP.md)) |
 
-## Local URLs
+##### Local URLs
 
 - Website at <http://localhost:3000>
 - Backend at <http://localhost:3001>
