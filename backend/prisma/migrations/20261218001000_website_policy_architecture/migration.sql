@@ -1,18 +1,18 @@
 -- AlterTable
-ALTER TABLE `checkoutdraft` ADD COLUMN `marketingConsentAt` DATETIME(3) NULL,
+ALTER TABLE `CheckoutDraft` ADD COLUMN `marketingConsentAt` DATETIME(3) NULL,
     ADD COLUMN `marketingConsentOptIn` BOOLEAN NOT NULL DEFAULT false,
     ADD COLUMN `marketingConsentVersion` VARCHAR(40) NULL,
     ADD COLUMN `returnRefundPolicyVersion` VARCHAR(40) NULL,
     ADD COLUMN `shippingPolicyVersion` VARCHAR(40) NULL;
 
 -- AlterTable
-ALTER TABLE `enquiry` ADD COLUMN `anonymizedAt` DATETIME(3) NULL,
+ALTER TABLE `Enquiry` ADD COLUMN `anonymizedAt` DATETIME(3) NULL,
     ADD COLUMN `legalHold` BOOLEAN NOT NULL DEFAULT false,
     ADD COLUMN `privacyPolicyVersion` VARCHAR(40) NULL,
     ADD COLUMN `resolvedAt` DATETIME(3) NULL;
 
 -- AlterTable
-ALTER TABLE `order` ADD COLUMN `returnRefundPolicyVersion` VARCHAR(40) NULL,
+ALTER TABLE `Order` ADD COLUMN `returnRefundPolicyVersion` VARCHAR(40) NULL,
     ADD COLUMN `shippingPolicyVersion` VARCHAR(40) NULL;
 
 -- CreateTable

@@ -1,8 +1,8 @@
 -- DropIndex
-DROP INDEX `NotificationEvent_status_createdAt_idx` ON `notificationevent`;
+DROP INDEX `NotificationEvent_status_createdAt_idx` ON `NotificationEvent`;
 
 -- AlterTable
-ALTER TABLE `notificationevent` ADD COLUMN `isSensitive` BOOLEAN NOT NULL DEFAULT false,
+ALTER TABLE `NotificationEvent` ADD COLUMN `isSensitive` BOOLEAN NOT NULL DEFAULT false,
     ADD COLUMN `leaseExpiresAt` DATETIME(3) NULL,
     ADD COLUMN `leaseOwner` VARCHAR(80) NULL,
     ADD COLUMN `maskedRecipient` VARCHAR(120) NULL,
@@ -15,7 +15,7 @@ ALTER TABLE `notificationevent` ADD COLUMN `isSensitive` BOOLEAN NOT NULL DEFAUL
     MODIFY `status` ENUM('PENDING', 'PROCESSING', 'SENT', 'DISPATCHED', 'FAILED', 'RETRY_SCHEDULED', 'PERMANENTLY_FAILED', 'SKIPPED_DEV') NOT NULL DEFAULT 'PENDING';
 
 -- AlterTable
-ALTER TABLE `shippingweightslab` ADD COLUMN `archivedAt` DATETIME(3) NULL;
+ALTER TABLE `ShippingWeightSlab` ADD COLUMN `archivedAt` DATETIME(3) NULL;
 
 -- CreateTable
 CREATE TABLE `CourierPartner` (

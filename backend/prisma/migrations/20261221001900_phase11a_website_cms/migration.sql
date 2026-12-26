@@ -1,5 +1,5 @@
 -- AlterTable
-ALTER TABLE `productmediaasset` ADD COLUMN `caption` VARCHAR(250) NULL,
+ALTER TABLE `ProductMediaAsset` ADD COLUMN `caption` VARCHAR(250) NULL,
     ADD COLUMN `scope` ENUM('CATALOGUE', 'WEBSITE') NOT NULL DEFAULT 'CATALOGUE';
 
 -- CreateTable

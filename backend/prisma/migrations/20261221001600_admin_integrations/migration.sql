@@ -1,5 +1,5 @@
 -- AlterTable
-ALTER TABLE `paymentattempt` ADD COLUMN `integrationMode` ENUM('TEST', 'LIVE') NULL,
+ALTER TABLE `PaymentAttempt` ADD COLUMN `integrationMode` ENUM('TEST', 'LIVE') NULL,
     ADD COLUMN `providerKeyIdHint` VARCHAR(32) NULL;
 
 -- CreateTable
