@@ -1,4 +1,5 @@
 import "server-only";
+import { publicSiteEnabled } from "@shared/production-features";
 import { cache } from "react";
 import {
   articleLimits,
@@ -13,7 +14,7 @@ import { apiGetResult } from "./api";
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function insightsFunctionalityEnabled(): boolean {
-  return process.env.NODE_ENV === "development"
+  return publicSiteEnabled() || process.env.NODE_ENV === "development"
     || (process.env.ENABLE_SITE_PREVIEW !== "false" && process.env.ENABLE_INSIGHTS_PREVIEW !== "false");
 }
 

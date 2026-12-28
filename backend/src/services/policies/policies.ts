@@ -1,4 +1,5 @@
 import "server-only";
+import { publicSiteEnabled } from "@shared/production-features";
 import { sanitizeArticleRichTextHtml } from "@shared/article-rich-text";
 import {
   extractPolicyHeadings,
@@ -18,7 +19,7 @@ export type PolicyDb = Pick<
 
 export function policyBackendEnabled(): boolean {
   return (
-    process.env.NODE_ENV === "development"
+    publicSiteEnabled() || process.env.NODE_ENV === "development"
     || process.env.ENABLE_SITE_PREVIEW === "true"
     || process.env.ENABLE_POLICY_PREVIEW === "true"
   );

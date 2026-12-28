@@ -1,5 +1,7 @@
 # Hostinger Cloud Startup — Production Deployment Runbook (Phase 12B)
 
+> Start with [Hostinger Cloud step by step](HOSTINGER_CLOUD_STEP_BY_STEP.md), then [Capacitor Android go live](CAPACITOR_ANDROID_GO_LIVE_STEP_BY_STEP.md). The owner guide covers current build selections, deployment checks and production settings. This technical reference includes historical Phase 12A results.
+
 > **Scope notice**: This runbook is prepared during **Phase 12A** for the owner's developer to execute during **Phase 12B**. **No production deployment has been performed.** Do not commit real `.env` files, credentials, or encryption keys to source control.
 
 ## 1. Target Topology & Architecture
@@ -8,9 +10,11 @@ Deploy all three independent Next.js workspaces (`engines.node`: `^22.13.0 || ^2
 
 | App Workspace | Production Domain | Port | Build Command | Start Command | Public Indexing |
 | --- | --- | --- | --- | --- | --- |
-| `website/` | `https://rvbrothers.in` | `3000` (or platform `$PORT`) | `npm --workspace website run build` | `npm --workspace website run start` | Controlled by `ALLOW_SEARCH_INDEXING` + DB `WebsiteSettings` |
-| `backend/` | `https://api.rvbrothers.in` | `3001` (or platform `$PORT`) | `npm --workspace backend run build` | `npm --workspace backend run start` | Blocked (`X-Robots-Tag: noindex, nofollow, noarchive`) |
-| `admin/` | `https://admin.rvbrothers.in` | `3002` (or platform `$PORT`) | `npm --workspace admin run build` | `npm --workspace admin run start` | Blocked (`X-Robots-Tag: noindex, nofollow, noarchive`) |
+| `website/` | `https://rvbrothers.in` | Hostinger-managed | `npm --workspace website run build` | Configure the correct workspace/platform port; see simple guide | Controlled by preview gate, `ALLOW_SEARCH_INDEXING` + DB `WebsiteSettings` |
+| `backend/` | `https://api.rvbrothers.in` | Hostinger-managed | `npm --workspace backend run build` | Configure the correct workspace/platform port; see simple guide | Blocked (`X-Robots-Tag: noindex, nofollow, noarchive`) |
+| `admin/` | `https://admin.rvbrothers.in` | Hostinger-managed | `npm --workspace admin run build` | Configure the correct workspace/platform port; see simple guide | Blocked (`X-Robots-Tag: noindex, nofollow, noarchive`) |
+
+Production starts use the platform port. Set `RVB_APP` for each deployment and use `hostinger.cjs` as the Node entry or `npm start` from the root. Keep the full npm-workspaces repository available and install build/CLI tooling with `npm ci --include=dev`. Hostinger runs npm during builds. The commands below are deployment-environment references.
 
 ### Hosting Prerequisites
 
@@ -35,13 +39,13 @@ npm --workspace backend run prisma:deploy
 npm --workspace backend run prisma:status
 ```
 
-Expected result: **all `20` tracked Prisma migrations** applied cleanly, zero errors, `Database schema is up to date!`.
+Expected result for the current release: **all `22` tracked Prisma migrations** applied cleanly, zero failed/pending migrations, `Database schema is up to date!`. Status is a migration-history check, not a full schema-drift audit. Restore existing data/history before applying pending migrations; do not also seed an already restored business database.
 
 ### MariaDB Compatibility Summary (Verified in Phase 12A)
 
 - Static audit across all `20` `backend/prisma/migrations/*/migration.sql` files confirmed **0** MySQL-8-only constructs (`utf8mb4_0900`, `JSON_TABLE`, `ALGORITHM=INSTANT`, `EVENT`, `TRIGGER`, `PROCEDURE`, `FUNCTION`, `REGEXP_LIKE`, `INVISIBLE`, `SRID`).
 - All `72` `CHECK` constraints use standard MariaDB-compatible SQL expressions.
-- **First-time target verification required in Phase 12B**: Run `prisma migrate deploy` on the actual Hostinger MariaDB version (staging DB first if available) and confirm `prisma migrate status` reports all `20` migrations applied with zero drift.
+- The historical static audit above covers the original **20** files. The current release has **22**, adding Android administration and the catalogue initialization receipt. Verify the complete release on the actual Hostinger MariaDB version before production. Migration status must report no failed/pending migrations; separately check schema/data compatibility.
 
 ## 3. Environment Variables (Names Only — Never Commit Values)
 
@@ -53,7 +57,7 @@ Configure these strictly via Hostinger hPanel environment settings or server-onl
 | --- | --- | --- |
 | `NODE_ENV` | Yes (`production`) | Disables dev preview fallbacks, dev OTP echo, and mock checkout adapter |
 | `DATABASE_URL` | Yes | MySQL/MariaDB connection string (`mysql://...`) |
-| `PORT` | Optional | Listening port (defaults to `3001`) |
+| `PORT` | Platform dependent | Use the hosting port. The startup entry defaults to 3000. |
 | `WEBSITE_URL` | Yes | `https://rvbrothers.in` |
 | `ADMIN_URL` | Yes | `https://admin.rvbrothers.in` (used for CORS/origin validation) |
 | `BACKEND_PUBLIC_URL` | Yes | `https://api.rvbrothers.in` (builds Razorpay webhook URLs) |
@@ -84,7 +88,9 @@ Configure these strictly via Hostinger hPanel environment settings or server-onl
 | `RAZORPAY_TEST_*` / `RAZORPAY_LIVE_*` | Optional fallback | Prefer Admin **Settings → Integrations → Razorpay** (encrypted in DB) |
 | `SMTP_*` | Optional fallback | Prefer Admin **Settings → Integrations → SMTP** (encrypted in DB) |
 
-> **DO NOT set in production**: `ENABLE_*_PREVIEW`, `ALLOW_DEV_OTP_ECHO`, `ALLOW_TURNSTILE_TEST_KEYS`, `PREVIEW_SUPPLIER_STATE_CODE`. Keep all preview flags unset/false on `https://rvbrothers.in`.
+> Set `ENABLE_PUBLIC_SITE=true` on the website and backend, and `ENABLE_ADMIN=true` on admin and backend. Enable `ENABLE_COMMERCE` on the website and backend only after purchase checks. Keep preview settings, OTP echo and test keys disabled. Use the confirmed supplier state for live tax settings.
+
+When restoring existing data, preserve the matching MFA/integration encryption keys. If development fallback keys were used, arrange a controlled credential migration instead of deploying those fallback secrets. The mobile service additionally uses `ENABLE_MOBILE_ADMIN`, `ENABLE_ADMIN_PUSH`, `ENABLE_ADMIN_FCM_PUSH`, `ADMIN_FCM_PROJECT_ID` and a protected server-only `ADMIN_FCM_SERVICE_ACCOUNT_FILE`; see the Android release guide.
 
 ### B. `website/`
 
@@ -95,7 +101,7 @@ Configure these strictly via Hostinger hPanel environment settings or server-onl
 | `WEBSITE_URL` | Yes | `https://rvbrothers.in` |
 | `ADMIN_URL` | Yes | `https://admin.rvbrothers.in` (sets `CSP frame-ancestors` on `/cms-preview/*`) |
 | `API_BASE_URL` | Yes | `https://api.rvbrothers.in` (server-side relay target) |
-| `ALLOW_SEARCH_INDEXING` | Production only | Set `true` **only** on live `rvbrothers.in`; leave `false`/unset on staging |
+| `ALLOW_SEARCH_INDEXING` | Production only | Explicitly `false` on staging; `true` only after live production gates/SEO checks pass |
 | `NEXT_PUBLIC_CAPTCHA_PROVIDER` | Optional | `turnstile` |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Optional fallback | Runtime site key is served dynamically from backend `GET /api/v1/security/turnstile-config` |
 
@@ -111,26 +117,28 @@ Configure these strictly via Hostinger hPanel environment settings or server-onl
 
 ## 4. Seed & Bootstrap Sequence (One-Time on Fresh Production DB)
 
-Run **only** idempotent setup scripts — never run `*-preview-fixture` scripts in production (they are blocked when `NODE_ENV=production`).
+Run **only** approved setup scripts on a fresh database — never run `*-preview-fixture` scripts in production. Do not run this sequence over a restored business database. The commands need an appropriate controlled execution environment; ordinary managed Cloud SSH does not supply npm. Owner provisioning is interactive and explicitly loopback-only, so a remote-host database cannot be bootstrapped by blindly copying this sequence into an unattended build.
 
 ```bash
 cd /path/to/rv-brothers
 
-# 1. Seed verified policies (drafts until owner publishes in Admin)
-npm --workspace backend run policy:seed
+# Fresh catalogue: first supply the private snapshot and exact target confirmation
+# as described in ONE_TIME_CATALOGUE_INITIALIZATION.md. Never run over live data.
+npm run db:initialize
 
-# 2. Import verified catalogue (only if migrating fresh DB; skips duplicates idempotently)
-npm --workspace backend run catalogue:import
-npm --workspace backend run catalogue:verify
+# Policies/articles are separate approved operations. The older policy script
+# remains loopback-only; importing catalogue data does not publish legal policies.
 
 # 3. Provision the owner's permanent SUPER_ADMIN account (interactive, never hardcoded)
 # Windows PowerShell: npm run admin:provision -- --confirm-super-admin
-# Linux/Hostinger SSH:
+# Direct local/loopback execution (not a remote provisioning bypass):
 cd backend
 node --conditions=react-server --import tsx scripts/admin-provision.ts --confirm-super-admin
 ```
 
-Then sign into `https://admin.rvbrothers.in`, enrol TOTP MFA, save 10 recovery codes offline, and configure in UI (zero rebuilds required):
+The [one-time initialization guide](ONE_TIME_CATALOGUE_INITIALIZATION.md) replaces the old catalogue bootstrap instructions. Its private snapshot contains the current 4 products, 5 variants and 79 reviews; the old `catalogue-data.json` only has the original 4 products/78 reviews. The database receipt prevents replay, including through the old importer after completion. Transfer private data outside Git/public folders and keep it outside web build artifacts.
+
+After approved account/data transfer, sign into `https://admin.rvbrothers.in`. MFA follows the account's ON/OFF preference in My Account; when enrolling, save the 10 recovery codes privately. Configure the business settings in UI:
 1. **Settings → Website** (contact info, branding logos, navigation, cookie consent copy)
 2. **Website → Homepage / Corporate Pages** (review & publish seeded CMS sections)
 3. **Website → Policies** (legal sign-off & publish all 4 policies)
@@ -144,9 +152,9 @@ Then sign into `https://admin.rvbrothers.in`, enrol TOTP MFA, save 10 recovery c
    - Google Analytics 4 (optional; consent-gated)
 8. **Products** (only enable `purchaseEnabled = true` after GST, weight, MRP/sale price, shipping slabs, legal policies, and live Razorpay webhooks are verified).
 
-## 5. Hostinger Cron Jobs (All 9 Jobs — UTC)
+## 5. Hostinger Cron Jobs (All 10 Jobs — UTC)
 
-See [HOSTINGER_CRON_CONFIGURATION.md](HOSTINGER_CRON_CONFIGURATION.md) for full details. Register all **9** finite CLI commands in Hostinger hPanel Cron Jobs:
+See [HOSTINGER_CRON_CONFIGURATION.md](HOSTINGER_CRON_CONFIGURATION.md) for full details and the simple guide for a short private wrapper. Register all **10** finite jobs with an explicit backend environment file; web app variables are not inherited automatically. The following is the underlying command pattern, not a complete panel command:
 
 ```bash
 cd /path/to/rv-brothers/backend && node --conditions=react-server --import tsx scripts/run-scheduled-job.ts <job-name>
@@ -161,6 +169,7 @@ cd /path/to/rv-brothers/backend && node --conditions=react-server --import tsx s
 7. `cleanup-admin-challenges` — `45 * * * *`
 8. `reconcile-refunds` — `0 */2 * * *`
 9. `cleanup-carts-and-privacy` — `30 20 * * *` (02:00 IST daily)
+10. `process-admin-push` — `* * * * *` (requires configured/approved push flags and server credentials)
 
 Monitor job execution history in **Admin → Settings → Notifications → Scheduled Tasks**.
 
@@ -178,7 +187,7 @@ Monitor job execution history in **Admin → Settings → Notifications → Sche
 - [ ] Razorpay Test mode: full end-to-end payment → webhook delivery → `ORDER_CONFIRMED` email → partial refund (`X-Refund-Idempotency`) → webhook reconciliation before switching to Live mode.
 - [ ] Media upload persists across a test app restart/redeploy.
 - [ ] Verify automated daily database + `MEDIA_STORAGE_DIR` backups in Hostinger hPanel.
-- [ ] Run `npm --workspace backend run prisma:status` and confirm zero drift.
+- [ ] Run `npm --workspace backend run prisma:status` in the controlled deployment environment and confirm no failed/pending migrations; verify schema compatibility separately.
 
 ## 7. Rollback Procedure
 
@@ -198,8 +207,8 @@ DROP DATABASE IF EXISTS `rvbrothers_phase10b_verify`;
 DROP DATABASE IF EXISTS `rvbrothers_phase11b_verify`;
 ```
 
-## 9. Known Advisory Note (`mysql2` via `prisma` CLI)
+## 9. Dependency security remediation (27 December 2026)
 
-- `npm audit` reports a high transitive advisory for `mysql2 <=3.24.6` (`GHSA-f763-mv98-7rv9`) nested exclusively inside the dev/CLI dependency `prisma@7.10.1` (`@rv-brothers/backend -> prisma@7.10.1 -> mysql2@3.24.4`).
-- The runtime application uses `@prisma/adapter-mariadb`, **not** `mysql2`.
-- Do **not** run `npm audit fix --force` (it downgrades Prisma to `6.19.3`, a breaking change). Upgrade `prisma` when a patched `7.x` release ships.
+- Next.js and matching lint configuration are now **16.5.3** in all three web workspaces; backend Nodemailer is **11.4.0**. A scoped root npm override installs **mysql2 3.27.0** under Prisma 7.10.1, replacing the previously flagged 3.24.4 without downgrading Prisma or changing the runtime MariaDB adapter.
+- Root, Capacitor and older native app npm audits report **zero known vulnerabilities** at verification time. Lint/typechecks, production builds, mailer/authentication checks and isolated browser smoke checks passed. See the [security update and deployment instructions](DEPENDENCY_SECURITY_UPDATE.md).
+- Deploy the updated lockfile and rebuild **backend, admin and website**, then rescan the actual Hostinger deployment. No live deployment/rescan was performed by this local fix. Do not use `npm audit fix --force` or suppress advisories as a replacement for reviewed updates.

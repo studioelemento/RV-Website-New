@@ -1,7 +1,8 @@
 import { failure, success } from "./responses";
+import { publicSiteEnabled } from "@shared/production-features";
 
 export async function catalogueGet<T>(query: () => Promise<T | null>) {
-  if (process.env.NODE_ENV !== "development" && process.env.ENABLE_CATALOGUE_PREVIEW === "false") {
+  if (!publicSiteEnabled() && process.env.NODE_ENV !== "development" && process.env.ENABLE_CATALOGUE_PREVIEW === "false") {
     return failure(404, "NOT_FOUND", "Resource not found.");
   }
   try {

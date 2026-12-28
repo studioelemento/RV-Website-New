@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AboutPageCmsView } from "@/components/cms/cms-page-renderers";
 import { getPublishedCmsPage } from "@/lib/cms";
 import { requireSitePreview } from "@/lib/preview";
+import { pageRobots } from "@/lib/seo";
 import { getPublicWebsiteConfig, resolveSeoPageEntry } from "@/lib/website-config";
 import "./about.css";
 
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
-    robots: entry?.noIndex ? { index: false, follow: false } : undefined,
+    robots: pageRobots(entry?.noIndex),
     alternates: { canonical },
     openGraph: {
       title: entry?.ogTitle || title,

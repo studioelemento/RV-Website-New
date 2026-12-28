@@ -9,9 +9,12 @@ import { cartFunctionalityEnabled, checkoutFunctionalityEnabled } from "@/lib/ca
 import { getInitialCart } from "@/lib/cart-relay";
 import { getCatalogue } from "@/lib/catalogue";
 import { requireSitePreview } from "@/lib/preview";
+import { pageRobots } from "@/lib/seo";
 import { getPublicWebsiteConfig } from "@/lib/website-config";
 
-export const metadata = { robots: { index: false, follow: false } };
+export function generateMetadata() {
+  return { robots: pageRobots() };
+}
 
 export default async function PreviewLayout({ children }: { children: ReactNode }) {
   await requireSitePreview();

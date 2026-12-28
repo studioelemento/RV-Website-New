@@ -4,6 +4,7 @@ import type { AdminSessionStateDto } from "@shared/admin";
 import { AlertCircle, CheckCircle2, Copy, RefreshCw, ShieldCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { PasswordField } from "./password-field";
+import { MfaPreference } from "./mfa-preference";
 import { AdminButton, AdminPageHeader, AdminSectionPanel, AdminStatusBadge } from "./ui";
 
 type AccountViewProps = {
@@ -86,11 +87,12 @@ export function AccountView({ sessionState }: AccountViewProps) {
         summary={
           <AdminStatusBadge tone="success">
             <ShieldCheck size={13} aria-hidden="true" />
-            {admin.status} · MFA Enabled
+            {admin.status} · MFA {admin.mfaEnabled ? "ON" : "OFF"}
           </AdminStatusBadge>
         }
       />
 
+      <div style={{ marginBottom: "1.5rem" }}><MfaPreference enabled={admin.mfaEnabled} /></div>
       <div className="admin-card-grid" style={{ marginTop: 0 }}>
         <AdminSectionPanel title="Account Identity & Roles">
           <dl className="admin-dl" style={{ marginTop: 0 }}>
@@ -113,7 +115,7 @@ export function AccountView({ sessionState }: AccountViewProps) {
             </div>
             <div className="admin-dl-row">
               <dt>Two-Factor Authentication</dt>
-              <dd>{admin.mfaEnabled ? "Authenticator App Enrolled" : "Pending"}</dd>
+              <dd>{admin.mfaEnabled ? "ON — Authenticator App Enrolled" : "OFF — Email and Password"}</dd>
             </div>
             <div className="admin-dl-row">
               <dt>Last Login</dt>
@@ -162,7 +164,7 @@ export function AccountView({ sessionState }: AccountViewProps) {
           title="MFA Recovery Codes"
           description="Regenerate 10 single-use backup recovery codes at any time. Regenerating immediately invalidates all prior unused codes."
         >
-          {newRecoveryCodes ? (
+          {!admin.mfaEnabled ? <p>Turn MFA on to generate authenticator recovery codes.</p> : newRecoveryCodes ? (
             <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
               <div role="status" className="admin-alert admin-alert-success">
                 <CheckCircle2 size={18} style={{ flexShrink: 0, marginTop: "0.1rem" }} aria-hidden="true" />

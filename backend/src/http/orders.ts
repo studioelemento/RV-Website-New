@@ -1,9 +1,10 @@
 import "server-only";
+import { commerceEnabled } from "@shared/production-features";
 import { failure, success } from "@/http/responses";
 import { orderRateLimit } from "@/security/order-rate-limit";
 
 export function orderBackendEnabled(): boolean {
-  return process.env.NODE_ENV === "development"
+  return commerceEnabled() || process.env.NODE_ENV === "development"
     || (
       process.env.ENABLE_CART_PREVIEW !== "false"
       && process.env.ENABLE_CHECKOUT_PREVIEW !== "false"

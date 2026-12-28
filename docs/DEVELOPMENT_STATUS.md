@@ -1,5 +1,53 @@
 # Development status
 
+- The printable Hostinger deployment manual is available in `output/pdf/RV_Brothers_Hostinger_Deployment.pdf`. It includes the one-time catalogue import, verification, launch checks and signed Android release. Live deployment remains pending.
+
+- Hostinger startup, production access and guarded deployment commands are implemented and locally verified. Use HOSTINGER_RELEASE_SETUP.md for the existing hosted apps. The hosted database and signed-in product query still require verification after deployment.
+
+- Hostinger Cloud compatibility is partial. See HOSTINGER_COMPATIBILITY_REVIEW.md for the hosted checks, database queries and outstanding deployment requirements.
+
+- Admin catalogue empty-state handling and error reporting verified locally. The hosted product request still needs an authenticated response or backend log to confirm its cause. Check the target catalogue before first initialization.
+
+- One-time catalogue initialization is implemented and locally verified (2026-12-27): protected snapshot of current 4 products/5 variants/79 reviews, preserved pending moderation, fixed atomic database receipt, concurrent/repeat protection and existing-data refusal. Prisma seed and `db:initialize` are explicit; no startup/cron hook. New additive receipt migration applied locally (22 migrations); source catalogue unchanged. Seven tests, isolated actual-data rollback round-trip, concurrent Prisma CLI tests, backend checks and private trace exclusion passed. Transfer the ignored snapshot privately and follow ONE_TIME_CATALOGUE_INITIALIZATION.md for a fresh Hostinger catalogue; no production initialization performed.
+
+- Dependency security remediation verified locally (2026-12-27): Next.js/lint config 16.5.3 across all web apps, backend Nodemailer 11.4.0 and scoped Prisma/mysql2 3.27.0 override. Root, Capacitor and native app audits show zero known vulnerabilities; lint/types/builds, mailer/recovery/mobile checks and isolated browser smoke checks pass. Prisma remains 7.10.1; no migration/business-workflow change. All three Hostinger web apps still need the patched release deployed and rescanned; see DEPENDENCY_SECURITY_UPDATE.md. Public deployment is reported by the owner, not remotely verified here.
+
+- Simple-English Hostinger Cloud and Capacitor Android go-live manuals are available as `HOSTINGER_CLOUD_STEP_BY_STEP.md` and `CAPACITOR_ANDROID_GO_LIVE_STEP_BY_STEP.md`. Include staging/data/media/key transfer, three web apps, email/push cron, DNS, release signing, staff APK distribution, optional Play release, updates and recovery. Current production preview gates/startup settings and target hosting/storage/tooling must be resolved before launch; no deployment or production app publication performed. Documentation validation is separate from live-environment verification.
+
+- Capacitor companion is technically verified locally: both APKs build/install, isolated client-demo package, native secure storage, genuine owner sign-in/read-only sections, session restoration and real background/closed-app FCM test notifications. Source/tests, web bundles and backend integration checks pass. Public hosting/scheduling, production signing and physical-phone checks remain release steps. See CAPACITOR_ADMIN_APP.md.
+
+- Android bottom tabs now use consistent clipboard/package/star/chat icons with accessible labels and existing selection colours. TypeScript, Android export and emulator visual check passed; screenshot saved. Workflow unchanged.
+
+- Android emulator authorized and app installed successfully. Sample-data login/navigation, orders/reviews/enquiries lists and product stock-detail display checked; screenshots saved. Current app is a synthetic preview on port 4019, not connected to real admin data. Live sign-in/actions, hosting and real-device push remain unverified.
+
+- Firebase-integrated emulator development APK builds successfully after fresh short-path CMake staging. Emulator debugging-tool conflict is being resolved; app installation, native UI and physical-phone push checks remain pending.
+
+- Owner confirmed local-only hosting and no Android phone. Emulator testing is in progress; normal debug authorization is pending. Short Gradle cache prepared and Firebase-integrated rebuild running. Mobile API production flag checks passed; deployment and real-device push verification remain pending.
+
+- FCM V1 service-account credential is verified and assigned in Expo to com.rvbrothers.admin; Firebase client config and protected build files are ready. Live backend hosting/URLs, scheduler and real-phone release/push testing remain pending. Current Firebase-integrated Windows native rebuild has a Gradle-cache path-length blocker.
+
+
+- Firebase activation and Android package registration are verified. Firebase client config is linked locally and stored securely for Expo development/preview builds; configuration verification and TypeScript passed. FCM V1 private credential remains pending owner download. Firebase-integrated native rebuild/live-device tests remain pending.
+
+
+- Native Android x86_64 debug APK build passed with local Windows CMake path adjustments. Firebase login is verified; Google Cloud project rv-brothers-admin-2026 exists, but Firebase activation remains blocked by 403 after terms acceptance. Owner console activation, Android registration/credentials and real-device push tests are pending.
+
+
+- Expo owner login verified; RV Brothers Admin linked under rv-group with public project ID saved and TypeScript checked. Firebase sign-in and notification credentials still pending. No paid billing or hosting deployment enabled.
+
+
+- Android companion source and restricted backend/push queue implemented; TypeScript/Android JS export, service tests and backend/admin builds passed. Local additive migration applied. Native APK build and live notification/device verification pending; owner needs Expo sign-in and Firebase connection. Details: ANDROID_ADMIN_APP.md.
+
+
+- Admin MFA can now be switched ON/OFF in My Account. OFF permits email/password sign-in; ON requires verification. Existing accounts unchanged. Typechecks/builds/lint and rolled-back integration tests passed; authenticated browser verification pending.
+
+
+- Existing active owner administrator now uses services.rvgroup@gmail.com in the local database; password, permissions and MFA preserved and sessions revoked. Reset email delivery still awaits live SMTP, admin URL and scheduler configuration.
+
+
+- Admin Forgot Password now queues branded reset mail; expiry handling and atomic token consumption verified with synthetic tests. Local target email is not registered and SMTP is development capture, so Gmail delivery remains blocked. See ADMIN_PASSWORD_RECOVERY.md.
+
+
 - Mobile interaction motion enhanced across page entries, navigation, buttons, submenus and popups. Existing cart close timing preserved; reduced motion verified. Website lint/build and browser interaction checks passed. Physical-device smoothness remains unmeasured.
 
 

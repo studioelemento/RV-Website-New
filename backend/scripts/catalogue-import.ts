@@ -1,6 +1,7 @@
 import { loadEnvFile } from "node:process";
 import { getPrisma } from "../src/db/client";
 import { catalogueCombinationKey } from "../src/services/catalogue/variants";
+import { INITIAL_CATALOGUE_KEY } from "../src/services/catalogue/initialization";
 import data from "./catalogue-data.json";
 
 const source = "woo:rvbrothers.in";
@@ -24,6 +25,13 @@ async function main() {
   try {
     const [target] = await db.$queryRaw<{ name: string }[]>`SELECT DATABASE() AS name`;
     if (target?.name !== allowedDb) throw new Error("Unexpected database target.");
+
+    // After one-time initialization even this older import path must not replay
+    // deleted products/reviews or backfill administrator-edited content.
+    if (await db.dataInitialization.findUnique({ where: { key: INITIAL_CATALOGUE_KEY } })) {
+      console.log("Initial catalogue is permanently recorded as complete; legacy import skipped.");
+      return;
+    }
 
     for (const row of data) {
       const result = await db.$transaction(async (tx) => {

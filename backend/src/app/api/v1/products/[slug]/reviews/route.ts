@@ -1,4 +1,5 @@
 import { maxReviewBodyBytes } from "@shared/reviews";
+import { publicSiteEnabled } from "@shared/production-features";
 import { readBoundedJson } from "@shared/http-json";
 import { catalogueGet, CatalogueQueryError } from "@/http/catalogue";
 import { failure, success } from "@/http/responses";
@@ -22,7 +23,7 @@ export function GET(request: Request, { params }: { params: Promise<{ slug: stri
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
-  if (process.env.NODE_ENV !== "development" && process.env.ENABLE_REVIEW_PREVIEW !== "true") {
+  if (!publicSiteEnabled() && process.env.NODE_ENV !== "development" && process.env.ENABLE_REVIEW_PREVIEW !== "true") {
     return failure(404, "NOT_FOUND", "Resource not found.");
   }
 

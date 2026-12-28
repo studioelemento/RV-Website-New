@@ -7,6 +7,7 @@ dist/
 next-env.d.ts
 backend/src/generated/
 .media-storage/
+.initial-data/
 backend/.media-storage/
 .env
 .env.*
@@ -20,3 +21,13 @@ test-results/
 .idea/
 .DS_Store
 Thumbs.db
+.expo/
+mobile-admin/android/
+mobile-admin/ios/
+google-services.json
+*.keystore
+*.jks
+.credentials/
+.g/
+*service-account*.json
+*firebase-adminsdk*.json

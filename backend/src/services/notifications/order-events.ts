@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { getPrisma } from "@/db/client";
+import { recordMobileEvent } from "@/services/mobile/events";
 
 export type OrderNotificationEventType =
   | "ORDER_CONFIRMED"
@@ -36,6 +37,9 @@ export async function enqueueOrderNotificationEvent(
   db: DbLike = getPrisma(),
 ): Promise<{ created: boolean; eventKey: string }> {
   const status = process.env.NODE_ENV === "production" ? "PENDING" : "SKIPPED_DEV";
+  if (params.eventType === "ORDER_CONFIRMED") {
+    await recordMobileEvent(db, "orders", params.orderId, `order:${params.orderId}:confirmed`);
+  }
   try {
     await db.notificationEvent.upsert({
       where: { eventKey: params.eventKey },

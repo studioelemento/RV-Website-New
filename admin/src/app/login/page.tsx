@@ -33,7 +33,7 @@ export default async function AdminLoginPage() {
   return (
     <AdminAuthShell
       title="Administrator Sign In"
-      subtitle="Authenticate with your verified administrator email, password, and two-factor verification."
+      subtitle="Sign in with your administrator email and password. If MFA is on, verify your authenticator code next."
     >
       <LoginForm />
     </AdminAuthShell>

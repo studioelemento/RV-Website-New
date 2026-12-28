@@ -1,0 +1,18 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const { spawnSync } = require("node:child_process");
+const root = path.resolve(__dirname, "..");
+const cli = path.join(path.dirname(require.resolve("expo/package.json")), "bin/cli");
+const result = spawnSync(process.execPath, [cli, "config", "--type", "public", "--json"], { cwd: root, encoding: "utf8", windowsHide: true });
+assert.equal(result.status, 0, "Expo config resolution failed; raw output withheld.");
+const config = JSON.parse(result.stdout);
+assert.equal(config.owner, "rv-group");
+assert.equal(config.extra.eas.projectId, "a2d9fcc7-79b2-4612-a15f-7be398f7032f");
+assert.equal(config.android.package, "com.rvbrothers.admin");
+assert(config.android.googleServicesFile, "Firebase Android config is missing.");
+const client = JSON.parse(fs.readFileSync(path.resolve(root, config.android.googleServicesFile), "utf8"));
+assert.equal(client.project_info.project_id, "rv-brothers-admin-2026");
+assert(client.client.some(item => item.client_info?.android_client_info?.package_name === config.android.package));
+assert(!JSON.stringify(config).includes("private_key"), "Private credential material must not enter public app configuration.");
+console.log("PASS: Expo public config, business project linkage and Firebase Android package configuration. Configuration file contents withheld.");

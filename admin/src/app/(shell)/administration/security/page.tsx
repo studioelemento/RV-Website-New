@@ -26,7 +26,7 @@ export default async function AdministrationSecurityPage() {
       </dl> : <p role="alert">Security policy is currently unavailable. Please try again later.</p>}
     </AdminSectionPanel>
     <div style={{ marginTop: "1rem" }}><AdminSectionPanel title="Your account">
-      <p>Manage your own two-factor recovery codes in <Link href="/account">My Account</Link>.</p>
+      <p>Turn MFA on or off and manage your recovery codes in <Link href="/account">My Account</Link>.</p>
     </AdminSectionPanel></div>
   </div>;
 }

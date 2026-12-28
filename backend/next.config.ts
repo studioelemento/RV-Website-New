@@ -4,6 +4,12 @@ const config: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   poweredByHeader: false,
+  // Private initialization payloads are transferred separately, never bundled
+  // into a web-server release by the broad invoice/media filesystem traces.
+  outputFileTracingExcludes: {
+    "/*": ["./.initial-data/**/*"],
+    "next-server": ["./.initial-data/**/*"],
+  },
   async headers() {
     return [
       {

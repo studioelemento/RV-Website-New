@@ -1,4 +1,5 @@
 import "server-only";
+import { productionAdminEnabled } from "@shared/production-features";
 import { createHash } from "node:crypto";
 import { adminSecurityDefaults } from "@shared/admin";
 
@@ -9,7 +10,7 @@ export function isAdminMfaRequired(): boolean {
 }
 
 export function adminBackendEnabled(): boolean {
-  return process.env.NODE_ENV === "development" || process.env.ENABLE_ADMIN_PREVIEW !== "false";
+  return productionAdminEnabled() || process.env.NODE_ENV === "development" || process.env.ENABLE_ADMIN_PREVIEW !== "false";
 }
 
 export function getAllowedAdminOrigin(): string {

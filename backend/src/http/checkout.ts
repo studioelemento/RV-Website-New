@@ -1,4 +1,5 @@
 import "server-only";
+import { commerceEnabled } from "@shared/production-features";
 import type { PublicCheckoutState } from "@shared/checkout";
 import { failure } from "@/http/responses";
 import { checkoutRateLimit } from "@/security/checkout-rate-limit";
@@ -6,7 +7,7 @@ import { checkoutRateLimit } from "@/security/checkout-rate-limit";
 const noStoreHeaders = { "Cache-Control": "no-store" };
 
 export function checkoutBackendEnabled(): boolean {
-  return process.env.NODE_ENV === "development"
+  return commerceEnabled() || process.env.NODE_ENV === "development"
     || (process.env.ENABLE_CART_PREVIEW !== "false" && process.env.ENABLE_CHECKOUT_PREVIEW !== "false");
 }
 

@@ -1,6 +1,7 @@
 import "server-only";
 import { getPrisma } from "@/db/client";
 import { Prisma } from "@/generated/prisma/client";
+import { recordMobileEvent } from "@/services/mobile/events";
 
 type PersistReviewInput = {
   productId: string;
@@ -19,7 +20,8 @@ type PersistReviewInput = {
 export async function persistProductReview(data: PersistReviewInput) {
   const prisma = getPrisma();
   try {
-    await prisma.productReview.create({
+    await prisma.$transaction(async (tx) => {
+      const created = await tx.productReview.create({
       data: {
         productId: data.productId,
         displayName: data.displayName,
@@ -45,6 +47,8 @@ export async function persistProductReview(data: PersistReviewInput) {
         },
       },
       select: { id: true },
+      });
+      await recordMobileEvent(tx, "reviews", created.id, `review:${created.id}:created`);
     });
     return { kind: "created" } as const;
   } catch (error) {

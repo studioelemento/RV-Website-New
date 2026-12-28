@@ -8,8 +8,10 @@ import { runExpiryAndPrivacyCleanup } from "@/services/maintenance/cleanup";
 import { processNotificationDeliveryBatch } from "@/services/notifications/delivery";
 import { cleanupExpiredTrackingTokens } from "@/services/orders/tracking";
 import { publishDueScheduledArticles } from "@/services/admin/articles";
+import { processAdminPush } from "@/services/mobile/push";
 
 export const SCHEDULED_JOB_DEFINITIONS = [
+  { jobName: "process-admin-push", label: "Android Admin Push", recommendedSchedule: "* * * * *", description: "Dispatches permission-filtered admin alerts and checks provider receipts." },
   {
     jobName: "expire-reservations",
     label: "Expire Stock Reservations",
@@ -136,6 +138,10 @@ export async function runScheduledJob(
         summary = { awaitingInitiation: awaiting, processing, overdueDeadline: overdue };
         break;
       }
+      case "process-admin-push": {
+        summary = await processAdminPush(db, now);
+        break;
+      }
       case "process-notifications": {
         summary = await processNotificationDeliveryBatch(db, now, 25);
         break;
@@ -180,7 +186,8 @@ export async function runScheduledJob(
     return { ok: true, status: "SUCCEEDED", summary };
   } catch (err) {
     const durationMs = Date.now() - startMs;
-    const msg = (err instanceof Error ? err.message : "Unhandled job error").slice(0, 480);
+    const code = err && typeof err === "object" && "code" in err ? String(err.code) : "";
+    const msg = /^P\d{4}$/.test(code) ? code : "Scheduled job failed. Check the backend configuration.";
     await db.scheduledJobRun.update({
       where: { id: runRow.id },
       data: { status: "FAILED", finishedAt: new Date(), durationMs, errorMessage: msg },

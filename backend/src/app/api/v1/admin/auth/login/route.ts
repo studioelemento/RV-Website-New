@@ -38,6 +38,7 @@ export async function POST(request: Request) {
     undefined,
     undefined,
     request.headers.get("user-agent"),
+    "WEB",
   );
   if (!result.ok) {
     const status = result.code === "ACCOUNT_LOCKED" ? 423 : 401;

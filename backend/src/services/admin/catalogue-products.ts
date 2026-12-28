@@ -148,7 +148,9 @@ export async function listAdminProducts(
     },
   });
 
-  const matchingRows = await db.product.findMany({
+  // The filtered list is always a subset of this scope. An empty catalogue
+  // needs no relation queries, even when a search or stock filter is active.
+  const matchingRows = allScoped.length === 0 ? [] : await db.product.findMany({
     where,
     include: {
       brand: { select: { id: true, name: true } },

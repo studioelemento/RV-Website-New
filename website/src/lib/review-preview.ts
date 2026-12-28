@@ -1,4 +1,5 @@
 import "server-only";
+import { publicSiteEnabled } from "@shared/production-features";
 
 export type CaptchaClientConfig = {
   provider: "turnstile";
@@ -7,7 +8,7 @@ export type CaptchaClientConfig = {
 };
 
 export function reviewSubmissionEnabled() {
-  return process.env.NODE_ENV === "development"
+  return publicSiteEnabled() || process.env.NODE_ENV === "development"
     || (process.env.ENABLE_SITE_PREVIEW !== "false" && process.env.ENABLE_REVIEW_PREVIEW !== "false");
 }
 
