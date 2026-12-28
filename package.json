@@ -17,7 +17,7 @@
     "dev:admin": "npm run dev --workspace admin",
     "lint": "npm run lint --workspaces",
     "typecheck": "npm run typecheck --workspaces",
-    "build": "npm run build --workspaces",
+    "build": "node hostinger-build.cjs",
     "build:website": "npm run build --workspace website",
     "build:admin": "npm run build --workspace admin",
     "build:backend": "npm run build --workspace backend",
