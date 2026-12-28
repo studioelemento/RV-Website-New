@@ -76,4 +76,5 @@ Use `npm run prisma:deploy` with the migration account against the intended loca
 
 Application health returns HTTP 200. Development database health returns 200 after a successful query or 503 if the database is unavailable. The database route returns 404 in production. Use <http://localhost:3000/api/health/backend> for the website-side backend reachability check in development. See the [design system](docs/DESIGN_SYSTEM.md#preview-access) for staging preview access.
 
-See [development status](docs/DEVELOPMENT_STATUS.md) for verified results and pending configuration.
+See [development status](docs/DEVELOPMENT_STATUS.md) for verified results and pending configuration..
+ 
