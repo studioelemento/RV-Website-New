@@ -1,5 +1,9 @@
 # Development status
 
+- One-click payment initiation and early final totals are locally verified with simulated payments. The live website needs redeployment and a controlled payment check.
+
+- Checkout estimate includes quoted shipping when available. Local checks passed. Hostinger still needs the supplier GST state and the updated website build.
+
 - Checkout wording is locally verified. The payment badge reflects the backend verification flag. The live gateway and signed webhook delivery still require confirmation.
 
 - The printable Hostinger deployment manual is available in `output/pdf/RV_Brothers_Hostinger_Deployment.pdf`. It includes the one-time catalogue import, verification, launch checks and signed Android release. Live deployment remains pending.

@@ -50,7 +50,7 @@ export async function getInitialGuestOrder(orderReference: string): Promise<Init
   if (!orderToken) {
     return {
       kind: "access_denied",
-      message: "This unpaid test order is protected. Open it from the browser session that prepared the order.",
+      message: "Open this order in the browser you used at checkout."
     };
   }
 

@@ -56,7 +56,7 @@ import {
   postCheckoutValidateRequest,
   type CheckoutValidationConfirmation,
 } from "@/lib/checkout-client";
-import { postCreateOrderRequest } from "@/lib/order-client";
+import { postCreateOrderRequest, requestPaymentOnArrival } from "@/lib/order-client";
 import { trackGaEvent } from "@/lib/analytics";
 import type { PaymentTrustConfig } from "@/lib/payment-trust";
 import "./checkout.css";
@@ -323,12 +323,18 @@ function buildDetailsPayload(
   };
 }
 
+function hasPayableTotal(quote: PublicCheckoutState["commercial"]): boolean {
+  // Delivery state selects the GST components. Shipping uses weight and product prices include GST.
+  return Boolean(quote?.finalPayableAmount && !quote.coupon.error && quote.shipping.ok
+    && quote.tax.supplierStateCode && (quote.commercialReady || !quote.tax.placeOfSupplyStateCode));
+}
+
 function orderPreparationMessage(quote: PublicCheckoutState["commercial"]): string {
   if (!quote) return "Refresh checkout to update your order total.";
   if (!quote.shipping.ok) return "Shipping is unavailable for this order. Please contact us for assistance.";
   if (quote.coupon.error) return "Check your coupon code or remove it to continue.";
   if (!quote.tax.supplierStateCode) return "We can’t calculate GST for this order yet. Please contact us for assistance.";
-  if (!quote.tax.placeOfSupplyStateCode) return "Select your delivery state to confirm GST and the final total.";
+  if (!quote.tax.placeOfSupplyStateCode) return "Select your delivery state to complete your address.";
   if (!quote.tax.configComplete) return "We can’t calculate GST for one or more items. Please contact us for assistance.";
   return "Review your items and refresh checkout to update your order total.";
 }
@@ -586,14 +592,14 @@ function OrderSummaryContent({
               </div>
             )}
           </dl>
-          {tax.componentMode === "UNCONFIGURED" && tax.note && (
+          {tax.componentMode === "UNCONFIGURED" && tax.note && !hasPayableTotal(commercial) && (
             <p className="co-tax-note">{tax.note}</p>
           )}
         </div>
       )}
 
       <div className="co-grand">
-        {commercial?.commercialReady && commercial.finalPayableAmount ? (
+        {hasPayableTotal(commercial) && commercial ? (
           <>
             <div className="co-grand-row">
               <span className="co-grand-label">Final payable total</span>
@@ -611,7 +617,7 @@ function OrderSummaryContent({
                 {shipping && !shipping.ok ? "Shipping pending" : "Estimated total"}
               </span>
               <span className="co-grand-amount">
-                {money(commercial?.discountedProductTotal ?? checkout.productSubtotal)}
+                {money(commercial?.finalPayableAmount ?? commercial?.discountedProductTotal ?? checkout.productSubtotal)}
               </span>
             </div>
             <p className="co-grand-note co-grand-note--warn">
@@ -761,7 +767,7 @@ export function CheckoutView({
 
   // Debounced background draft persistence (24-hour server-side draft; zero browser localStorage)
   useEffect(() => {
-    if (!dirtySinceLoadRef.current || !checkout?.readyForDetails || submitting) return;
+    if (!dirtySinceLoadRef.current || !checkout?.readyForDetails || submitting || creatingOrder) return;
     const timer = window.setTimeout(async () => {
       setDraftState("saving");
       const payload = buildDetailsPayload(source, form, separateBilling, checkout?.policies);
@@ -784,7 +790,7 @@ export function CheckoutView({
       }
     }, 950);
     return () => window.clearTimeout(timer);
-  }, [form, separateBilling, source, checkout?.readyForDetails, checkout?.policies, submitting]);
+  }, [form, separateBilling, source, checkout?.readyForDetails, checkout?.policies, submitting, creatingOrder]);
 
   const clientErrors = useMemo(() => validateClientFields(form, separateBilling), [form, separateBilling]);
 
@@ -1011,7 +1017,7 @@ export function CheckoutView({
   }
 
   async function handlePrepareOrder() {
-    if (!checkout || !checkout.readyForDetails || creatingOrder || submitting) return;
+    if (!checkout?.readyForDetails || creatingOrder || submitting) return;
 
     setSubmitAttempted(true);
     setBanner(null);
@@ -1030,22 +1036,34 @@ export function CheckoutView({
     }
 
     setCreatingOrder(true);
-    const detailsPayload = buildDetailsPayload(source, form, separateBilling);
+    const detailsPayload = buildDetailsPayload(source, form, separateBilling, checkout.policies);
 
     // Flush unsaved draft state so place-of-supply quoteRevision reflects current form choices
-    let activeQuoteRevision = checkout.commercial?.quoteRevision ?? checkout.summaryRevision;
-    let activeCouponCode = checkout.commercial?.coupon.applied ? checkout.commercial.coupon.code : null;
-    if (dirtySinceLoadRef.current) {
+    let activeQuote = checkout.commercial;
+    if (dirtySinceLoadRef.current || !checkout.commercial?.commercialReady) {
       const draftSync = await patchCheckoutDetailsRequest(detailsPayload);
-      if (draftSync.ok) {
-        dirtySinceLoadRef.current = false;
-        setCheckout((prev) => (prev ? { ...draftSync.data.checkout, draft: form } : draftSync.data.checkout));
-        if (draftSync.data.checkout.commercial) {
-          activeQuoteRevision = draftSync.data.checkout.commercial.quoteRevision;
-          activeCouponCode = draftSync.data.checkout.commercial.coupon.applied
-            ? draftSync.data.checkout.commercial.coupon.code
-            : null;
-        }
+      if (!draftSync.ok) {
+        setCreatingOrder(false);
+        if (draftSync.checkout) setCheckout(draftSync.checkout);
+        setServerErrors(draftSync.fields ?? {});
+        setBanner({ kind: "error", title: "Please review your checkout details", message: draftSync.message });
+        window.requestAnimationFrame(() => bannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }));
+        return;
+      }
+      dirtySinceLoadRef.current = false;
+      setCheckout({ ...draftSync.data.checkout, draft: form });
+      activeQuote = draftSync.data.checkout.commercial;
+      if (!activeQuote?.commercialReady || activeQuote.finalPayableAmount !== checkout.commercial?.finalPayableAmount) {
+        setCreatingOrder(false);
+        setBanner({
+          kind: "notice",
+          title: "Review your order",
+          message: activeQuote?.commercialReady
+            ? "The total changed. Please review it before continuing."
+            : orderPreparationMessage(activeQuote),
+        });
+        window.requestAnimationFrame(() => bannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }));
+        return;
       }
     }
 
@@ -1057,17 +1075,17 @@ export function CheckoutView({
     const orderResult = await postCreateOrderRequest({
       ...detailsPayload,
       summaryRevision: checkout.summaryRevision,
-      quoteRevision: activeQuoteRevision,
-      couponCode: activeCouponCode,
+      quoteRevision: activeQuote?.quoteRevision ?? checkout.summaryRevision,
+      couponCode: activeQuote?.coupon.applied ? activeQuote.coupon.code : null,
       idempotencyKey,
     });
-    setCreatingOrder(false);
-
     if (orderResult.ok) {
       dirtySinceLoadRef.current = false;
+      requestPaymentOnArrival(orderResult.data.order.orderReference);
       router.push(`/checkout/orders/${encodeURIComponent(orderResult.data.order.orderReference)}`);
       return;
     }
+    setCreatingOrder(false);
 
     if (orderResult.fields && Object.keys(orderResult.fields).length > 0) {
       setServerErrors(orderResult.fields as CheckoutFieldErrors);
@@ -2090,7 +2108,7 @@ export function CheckoutView({
                               <button
                                 type="button"
                                 className="co-primary-btn"
-                                disabled={submitting || creatingOrder || !checkout.commercial?.commercialReady}
+                                disabled={submitting || creatingOrder || !hasPayableTotal(checkout.commercial)}
                                 onClick={() => void handlePrepareOrder()}
                               >
                                 <ShieldCheck size={18} aria-hidden="true" />
@@ -2102,7 +2120,7 @@ export function CheckoutView({
                                       : "Continue to payment"}
                                 </span>
                               </button>
-                              {!checkout.commercial?.commercialReady && (
+                              {!hasPayableTotal(checkout.commercial) && (
                                 <p className="co-draft-status" role="status">
                                   {orderPreparationMessage(checkout.commercial)}
                                 </p>

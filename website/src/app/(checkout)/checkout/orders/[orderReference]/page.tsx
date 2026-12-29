@@ -5,8 +5,8 @@ import { orderFunctionalityEnabled } from "@/lib/cart-preview";
 import { getInitialGuestOrder } from "@/lib/order-relay";
 
 export const metadata: Metadata = {
-  title: "Prepared Order Status | RV Brothers Business Consortium",
-  description: "Unpaid test order preparation and commercial summary.",
+  title: "Payment and order status | RV Brothers Business Consortium",
+  description: "Complete your payment or check your order status.",
   robots: { index: false, follow: false },
 };
 

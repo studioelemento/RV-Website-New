@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-30 — Direct payment
+
+- Checkout shows the full known total before state selection, opens Razorpay from a single checkout action and reduces the pending order screen to payment and recovery controls.
+
+## 2026-12-30 — Checkout estimate
+
+- Fixed the estimated total dropping known shipping charges before GST allocation is complete.
+
 ## 2026-12-30 — Checkout messaging
 
 - Replaced the test-order label for genuine products and clarified the next payment step and the reasons checkout can be blocked.

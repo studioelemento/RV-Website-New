@@ -1,5 +1,13 @@
 # Development Agent Handover
 
+## Direct checkout payment (2026-12-30)
+
+- Website checkout displays the server total before delivery state selection and opens Razorpay after order creation via a single-use client handoff. The protected order screen supplies retry, verification recovery and expandable details. Website lint, type checking, production build and isolated Edge tests with mocked requests and Razorpay passed. No production deployment, live payment or database changes. Verify the hosted flow after deployment.
+
+## Checkout estimate (2026-12-30)
+
+- The expanded summary now uses the same server total as the mobile header when shipping is known and GST allocation is pending. Website lint, type checking and three display checks passed. The live screenshot indicates a missing supplier state. Verify SUPPLIER_GST_STATE_CODE on the API and deploy the website change separately.
+
 ## Checkout messaging (2026-12-30)
 
 - Updated checkout-view.tsx, checkout-relay.ts and checkout-response.ts. Genuine orders now say “Continue to payment” and fixture quotes keep a test label. The order summary and blocked action use the same explanation. Website and backend lint and type checks passed, along with seven local message checks. Live deployment and payment verification remain pending. Check the supplier GST state, delivery state, shipping and product tax data if checkout remains blocked.
