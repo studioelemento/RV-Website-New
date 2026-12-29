@@ -32,7 +32,7 @@ Useful words:
 
 ## 1. Choose the production settings
 
-Use `NODE_ENV=production` on all three apps. The website and backend need `ENABLE_PUBLIC_SITE=true`. The admin and backend need `ENABLE_ADMIN=true`. Keep `ENABLE_COMMERCE=false` on the website and backend until the purchase checks pass. Leave the preview switches unset. Search indexing needs a final HTTPS domain and an explicit opt-in.
+Use `NODE_ENV=production` on all three apps. Public site features are on by default (optional kill switch: `ENABLE_PUBLIC_SITE=false`). The admin and backend need `ENABLE_ADMIN=true`. Keep `ENABLE_COMMERCE=false` on the website and backend until the purchase checks pass. Leave the preview switches unset. Search indexing needs a final HTTPS domain and an explicit opt-in.
 
 The new startup file selects one app using `RVB_APP` and listens on the hosting port. The temporary domains and all private storage paths are specific to your account. Verify uploaded images survive redeployment and preserve the encryption keys for existing MFA and integration records.
 
@@ -149,7 +149,6 @@ In each Hostinger Node.js application's setup/redeployment screen, open **Enviro
 | Name | Production value/purpose |
 | --- | --- |
 | `RVB_APP` | `website` |
-| `ENABLE_PUBLIC_SITE` | `true` |
 | `ENABLE_COMMERCE` | `false` until checkout is verified |
 | `NODE_ENV` | `production` |
 | `NEXT_PUBLIC_SITE_URL` | `https://rvbrothers.in` |
@@ -178,7 +177,6 @@ Use the production settings above. The admin also needs `WEBSITE_URL` to load pr
 | Name | What to enter |
 | --- | --- |
 | `RVB_APP` | `backend` |
-| `ENABLE_PUBLIC_SITE` | `true` |
 | `ENABLE_ADMIN` | `true` |
 | `ENABLE_COMMERCE` | Match the website setting |
 | `DEPLOY_DATABASE_NAME` | Exact database name for the migration and verification commands |
@@ -385,7 +383,7 @@ If something fails, pause the rollout. Restore a known-good code deployment usin
 | Build cannot find `@shared` or the lockfile | Root directory must include the entire npm workspace repository. |
 | `prisma` or `tsx` is missing | Build/job dependencies were omitted or removed. Confirm the deployment's install and packaging settings. |
 | App builds but gives 502/start errors | Correct workspace startup, platform port, runtime dependencies and build logs. Local 3001/3002 scripts may be the cause. |
-| Main pages return 404 | Check `ENABLE_PUBLIC_SITE=true` on the website and backend. |
+| Review/enquiry submit returns 404 | Confirm latest code is deployed (public site is on by default). Check `WEBSITE_URL` matches the browser origin exactly. |
 | Admin login returns 404 | Check `ENABLE_ADMIN=true` on both admin and backend, then the exact API/admin URLs. |
 | Encryption/MFA/integration errors after import | Restored database may not match its encryption keys. Do not generate replacements over existing encrypted data. |
 | Images disappear after deployment | Media was stored in the replaced release folder, or the permanent folder/permissions are wrong. |

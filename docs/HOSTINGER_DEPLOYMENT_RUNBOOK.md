@@ -88,7 +88,7 @@ Configure these strictly via Hostinger hPanel environment settings or server-onl
 | `RAZORPAY_TEST_*` / `RAZORPAY_LIVE_*` | Optional fallback | Prefer Admin **Settings → Integrations → Razorpay** (encrypted in DB) |
 | `SMTP_*` | Optional fallback | Prefer Admin **Settings → Integrations → SMTP** (encrypted in DB) |
 
-> Set `ENABLE_PUBLIC_SITE=true` on the website and backend, and `ENABLE_ADMIN=true` on admin and backend. Enable `ENABLE_COMMERCE` on the website and backend only after purchase checks. Keep preview settings, OTP echo and test keys disabled. Use the confirmed supplier state for live tax settings.
+> Public site features are on by default (no `ENABLE_PUBLIC_SITE` required). Set `ENABLE_ADMIN=true` on admin and backend. Enable `ENABLE_COMMERCE` on the website and backend only after purchase checks. Keep preview settings, OTP echo and test keys disabled. Use the confirmed supplier state for live tax settings.
 
 When restoring existing data, preserve the matching MFA/integration encryption keys. If development fallback keys were used, arrange a controlled credential migration instead of deploying those fallback secrets. The mobile service additionally uses `ENABLE_MOBILE_ADMIN`, `ENABLE_ADMIN_PUSH`, `ENABLE_ADMIN_FCM_PUSH`, `ADMIN_FCM_PROJECT_ID` and a protected server-only `ADMIN_FCM_SERVICE_ACCOUNT_FILE`; see the Android release guide.
 

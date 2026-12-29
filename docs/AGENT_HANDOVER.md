@@ -1,5 +1,9 @@
 # Development Agent Handover
 
+## Public site on by default (2026-12-29)
+
+- Owner asked to drop mandatory `ENABLE_PUBLIC_SITE=true` (and no Admin toggle). `publicSiteEnabled()` now returns true unless `ENABLE_PUBLIC_SITE=false`. Redeploy website + backend on Hostinger so review submit stops returning gated 404. Keep `WEBSITE_URL` exact-match for origin checks. `ENABLE_ADMIN` / `ENABLE_COMMERCE` unchanged.
+
 ## Review CAPTCHA off by default (2026-12-29)
 
 - Owner chose to remove CAPTCHA from public review submission for now (re-enable later with env flags). Website form no longer shows Turnstile / “not configured” when flags are unset. Backend validation and `submitProductReview` skip Turnstile unless `ENABLE_REVIEW_CAPTCHA=true`. Shared helper: `shared/review-captcha.ts`. Admin moderation unchanged: new reviews remain `PENDING` until approved. Redeploy website + backend on Hostinger after push so the hosted shop picks this up.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 — Public site on by default
+
+- `ENABLE_PUBLIC_SITE` is no longer required. Public site features (including review submit) are on unless `ENABLE_PUBLIC_SITE=false`. No Admin panel toggle. Commerce and admin still use their own flags.
+
 ## 2026-12-29 — Review CAPTCHA optional (off by default)
 
 - Public product review submission no longer requires Cloudflare Turnstile by default. The review form submits without a CAPTCHA widget; backend skips verification unless `ENABLE_REVIEW_CAPTCHA=true` (and website `NEXT_PUBLIC_ENABLE_REVIEW_CAPTCHA=true`). Turnstile code remains for later re-enable. New reviews still save as `PENDING` and need admin approval before they appear publicly.

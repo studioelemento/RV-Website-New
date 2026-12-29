@@ -1,6 +1,8 @@
-// Production access is explicit. Development and restricted preview keep their own gates.
+// Public site features are on by default. Set ENABLE_PUBLIC_SITE=false only to
+// temporarily block public writes (reviews, enquiries, etc.). Commerce and admin
+// keep their own explicit switches.
 export function publicSiteEnabled(): boolean {
-  return process.env.NODE_ENV === "production" && process.env.ENABLE_PUBLIC_SITE === "true";
+  return process.env.ENABLE_PUBLIC_SITE !== "false";
 }
 
 export function commerceEnabled(): boolean {
