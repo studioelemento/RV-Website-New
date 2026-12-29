@@ -71,7 +71,7 @@ function buildLocalEmptyCheckoutState(source: CheckoutSourceMode): PublicCheckou
       gateway: "razorpay",
       heading: "Online payment (Razorpay)",
       description: razorpayVerified
-        ? "Secure online payment via Razorpay will be processed at order confirmation."
+        ? "Review your order, then pay securely with Razorpay on the next screen."
         : "Planned online payment gateway (Razorpay). Live payment collection and order creation remain disabled during checkout preview.",
       cashOnDeliveryAvailable: false,
     },

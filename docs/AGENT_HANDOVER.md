@@ -1,5 +1,9 @@
 # Development Agent Handover
 
+## Checkout messaging (2026-12-30)
+
+- Updated checkout-view.tsx, checkout-relay.ts and checkout-response.ts. Genuine orders now say “Continue to payment” and fixture quotes keep a test label. The order summary and blocked action use the same explanation. Website and backend lint and type checks passed, along with seven local message checks. Live deployment and payment verification remain pending. Check the supplier GST state, delivery state, shipping and product tax data if checkout remains blocked.
+
 ## Public site on by default (2026-12-29)
 
 - Owner asked to drop mandatory `ENABLE_PUBLIC_SITE=true` (and no Admin toggle). `publicSiteEnabled()` now returns true unless `ENABLE_PUBLIC_SITE=false`. Redeploy website + backend on Hostinger so review submit stops returning gated 404. Keep `WEBSITE_URL` exact-match for origin checks. `ENABLE_ADMIN` / `ENABLE_COMMERCE` unchanged.

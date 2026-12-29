@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 — Checkout messaging
+
+- Replaced the test-order label for genuine products and clarified the next payment step and the reasons checkout can be blocked.
+
 ## 2026-12-29 — Public site on by default
 
 - `ENABLE_PUBLIC_SITE` is no longer required. Public site features (including review submit) are on unless `ENABLE_PUBLIC_SITE=false`. No Admin panel toggle. Commerce and admin still use their own flags.
