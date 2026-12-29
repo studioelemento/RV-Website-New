@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30 — Checkout messaging
+
+- Replaced the test-order label for genuine products and clarified the next payment step and the reasons checkout can be blocked.
+
 ## 2026-12-27 — Hostinger deployment PDF
 
 - Added a 19-page deployment manual with linked contents, database checks, separate app settings, scheduled jobs, a launch checklist, Android signing and recovery instructions.

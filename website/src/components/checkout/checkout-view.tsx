@@ -323,6 +323,16 @@ function buildDetailsPayload(
   };
 }
 
+function orderPreparationMessage(quote: PublicCheckoutState["commercial"]): string {
+  if (!quote) return "Refresh checkout to update your order total.";
+  if (!quote.shipping.ok) return "Shipping is unavailable for this order. Please contact us for assistance.";
+  if (quote.coupon.error) return "Check your coupon code or remove it to continue.";
+  if (!quote.tax.supplierStateCode) return "We can’t calculate GST for this order yet. Please contact us for assistance.";
+  if (!quote.tax.placeOfSupplyStateCode) return "Select your delivery state to confirm GST and the final total.";
+  if (!quote.tax.configComplete) return "We can’t calculate GST for one or more items. Please contact us for assistance.";
+  return "Review your items and refresh checkout to update your order total.";
+}
+
 type OrderSummaryContentProps = {
   checkout: PublicCheckoutState;
   couponInput: string;
@@ -605,9 +615,7 @@ function OrderSummaryContent({
               </span>
             </div>
             <p className="co-grand-note co-grand-note--warn">
-              {shipping && !shipping.ok
-                ? "Shipping is currently unavailable for this order. Please contact us for assistance."
-                : "Select delivery state to confirm tax split and final payable total."}
+              {orderPreparationMessage(commercial)}
             </p>
           </>
         )}
@@ -1091,7 +1099,7 @@ export function CheckoutView({
 
     setBanner({
       kind: "error",
-      title: "Unable to prepare unpaid test order",
+      title: "Unable to prepare your order",
       message: orderResult.message,
     });
     window.requestAnimationFrame(() => bannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }));
@@ -2088,13 +2096,15 @@ export function CheckoutView({
                                 <ShieldCheck size={18} aria-hidden="true" />
                                 <span>
                                   {creatingOrder
-                                    ? "Preparing unpaid test order…"
-                                    : "Prepare unpaid test order"}
+                                    ? "Preparing your order…"
+                                    : checkout.commercial?.isPreviewFixtureQuote
+                                      ? "Prepare test order"
+                                      : "Continue to payment"}
                                 </span>
                               </button>
-                              {!checkout.commercial?.commercialReady && checkout.commercial && (
+                              {!checkout.commercial?.commercialReady && (
                                 <p className="co-draft-status" role="status">
-                                  Order preparation is blocked until shipping and tax configuration are complete.
+                                  {orderPreparationMessage(checkout.commercial)}
                                 </p>
                               )}
                             </>

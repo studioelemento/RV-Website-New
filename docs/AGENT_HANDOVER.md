@@ -1,5 +1,9 @@
 # Development Agent Handover
 
+## Checkout messaging (2026-12-30)
+
+- Updated checkout-view.tsx, checkout-relay.ts and checkout-response.ts. Genuine orders now say “Continue to payment” and fixture quotes keep a test label. The order summary and blocked action use the same explanation. Website and backend lint and type checks passed, along with seven local message checks. Live deployment and payment verification remain pending. Check the supplier GST state, delivery state, shipping and product tax data if checkout remains blocked.
+
 ## Hostinger deployment manual (2026-12-27)
 
 - Created `output/pdf/RV_Brothers_Hostinger_Deployment.pdf` from the current release, Cloud and Android instructions. Checked all 19 rendered pages, text bounds, navigation and selected commands. Pages 3 and 8 cover the hosted database checks and build selection. The hosted database, authenticated catalogue and final domains still require live verification.

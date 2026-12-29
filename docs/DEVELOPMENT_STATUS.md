@@ -1,5 +1,7 @@
 # Development status
 
+- Checkout wording is locally verified. The payment badge reflects the backend verification flag. The live gateway and signed webhook delivery still require confirmation.
+
 - The printable Hostinger deployment manual is available in `output/pdf/RV_Brothers_Hostinger_Deployment.pdf`. It includes the one-time catalogue import, verification, launch checks and signed Android release. Live deployment remains pending.
 
 - Hostinger startup, production access and guarded deployment commands are implemented and locally verified. Use HOSTINGER_RELEASE_SETUP.md for the existing hosted apps. The hosted database and signed-in product query still require verification after deployment.

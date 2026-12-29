@@ -119,7 +119,7 @@ function buildPaymentSectionConfig(): CheckoutPaymentSectionConfig {
     gateway: "razorpay",
     heading: "Online payment (Razorpay)",
     description: verified
-      ? "Secure online payment via Razorpay will be processed at order confirmation."
+      ? "Review your order, then pay securely with Razorpay on the next screen."
       : "Planned online payment gateway (Razorpay). Live payment collection and order creation remain disabled during checkout preview.",
     cashOnDeliveryAvailable: false,
   };
