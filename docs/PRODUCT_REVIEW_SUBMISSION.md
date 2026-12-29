@@ -21,7 +21,7 @@ Phase 4D adds unauthenticated, moderated public product review submission on ind
     - `title`: optional plain text (`<= 160` chars)
     - `body`: required plain text (`10–2000` chars; HTML tags rejected)
     - `privacyAcknowledged`: must be `true`
-    - `captchaToken`: non-empty provider token (`<= 4096` chars)
+    - `captchaToken`: required only when `ENABLE_REVIEW_CAPTCHA=true` (non-empty provider token, `<= 4096` chars); omitted when CAPTCHA is off
     - `website`: optional empty honeypot
   - **Responses**:
     - `201`: `{ ok: true, data: { submitted: true, status: "PENDING" } }` (new `PENDING` review created)
@@ -36,8 +36,10 @@ Phase 4D adds unauthenticated, moderated public product review submission on ind
 
 ## CAPTCHA Provider & Environment Configuration
 
-- **Provider**: Cloudflare Turnstile (`CAPTCHA_PROVIDER="turnstile"`), implemented behind a provider abstraction (`CaptchaVerifier` in `backend/src/security/captcha.ts`) and reusable client widget (`website/src/components/ui/captcha-widget.tsx` using explicit rendering `render=explicit` and action `"product_review"`).
-- **Server-side verification**: Calls `https://challenges.cloudflare.com/turnstile/v0/siteverify` with `secret`, `response`, and `idempotency_key` (`submissionKey`).
+- **Default**: Review CAPTCHA is **off**. Submissions still create `PENDING` reviews that require admin approval before publication. Honeypot + rate limiting remain.
+- **Re-enable later**: set `ENABLE_REVIEW_CAPTCHA=true` on the backend and `NEXT_PUBLIC_ENABLE_REVIEW_CAPTCHA=true` on the website, plus Turnstile site/secret keys, then rebuild/redeploy.
+- **Provider** (when enabled): Cloudflare Turnstile (`CAPTCHA_PROVIDER="turnstile"`), implemented behind a provider abstraction (`CaptchaVerifier` in `backend/src/security/captcha.ts`) and reusable client widget (`website/src/components/ui/captcha-widget.tsx` using explicit rendering `render=explicit` and action `"product_review"`).
+- **Server-side verification** (when enabled): Calls `https://challenges.cloudflare.com/turnstile/v0/siteverify` with `secret`, `response`, and `idempotency_key` (`submissionKey`).
   - Missing or placeholder secrets fail closed (`503 CAPTCHA_UNAVAILABLE`).
   - Official Cloudflare dummy test secret keys (`1x...`, `2x...`, `3x...`) are rejected in `NODE_ENV=production` unless `ALLOW_TURNSTILE_TEST_KEYS=true` is explicitly paired with `ENABLE_REVIEW_PREVIEW=true` for restricted non-live staging tests.
   - With live keys, `siteverify` validates both `hostname` (`TURNSTILE_EXPECTED_HOSTNAME` or `WEBSITE_URL` hostname) and `action === "product_review"`.

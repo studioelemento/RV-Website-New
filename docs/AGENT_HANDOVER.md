@@ -1,5 +1,9 @@
 # Development Agent Handover
 
+## Review CAPTCHA off by default (2026-12-29)
+
+- Owner chose to remove CAPTCHA from public review submission for now (re-enable later with env flags). Website form no longer shows Turnstile / “not configured” when flags are unset. Backend validation and `submitProductReview` skip Turnstile unless `ENABLE_REVIEW_CAPTCHA=true`. Shared helper: `shared/review-captcha.ts`. Admin moderation unchanged: new reviews remain `PENDING` until approved. Redeploy website + backend on Hostinger after push so the hosted shop picks this up.
+
 ## Hostinger deployment manual (2026-12-27)
 
 - Created `output/pdf/RV_Brothers_Hostinger_Deployment.pdf` from the current release, Cloud and Android instructions. Checked all 19 rendered pages, text bounds, navigation and selected commands. Pages 3 and 8 cover the hosted database checks and build selection. The hosted database, authenticated catalogue and final domains still require live verification.

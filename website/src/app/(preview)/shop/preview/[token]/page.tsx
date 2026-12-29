@@ -47,7 +47,7 @@ export default async function AdminProductPreviewPage({
         initialReviews={null}
         paymentTrust={paymentTrust}
         canSubmitReview={false}
-        captchaConfig={{ configured: false, provider: "turnstile", siteKey: "" }}
+        captchaConfig={{ configured: false, enabled: false, provider: "turnstile", siteKey: "" }}
       />
     </>
   );

@@ -1,5 +1,7 @@
 # Development status
 
+- Public product review CAPTCHA is off by default (2026-12-29). Form submits without Turnstile; re-enable with `ENABLE_REVIEW_CAPTCHA` / `NEXT_PUBLIC_ENABLE_REVIEW_CAPTCHA`. New reviews remain `PENDING` until admin approval. Hostinger website + backend need redeploy after this change.
+
 - The printable Hostinger deployment manual is available in `output/pdf/RV_Brothers_Hostinger_Deployment.pdf`. It includes the one-time catalogue import, verification, launch checks and signed Android release. Live deployment remains pending.
 
 - Hostinger startup, production access and guarded deployment commands are implemented and locally verified. Use HOSTINGER_RELEASE_SETUP.md for the existing hosted apps. The hosted database and signed-in product query still require verification after deployment.

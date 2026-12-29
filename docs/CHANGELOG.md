@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 — Review CAPTCHA optional (off by default)
+
+- Public product review submission no longer requires Cloudflare Turnstile by default. The review form submits without a CAPTCHA widget; backend skips verification unless `ENABLE_REVIEW_CAPTCHA=true` (and website `NEXT_PUBLIC_ENABLE_REVIEW_CAPTCHA=true`). Turnstile code remains for later re-enable. New reviews still save as `PENDING` and need admin approval before they appear publicly.
+
 ## 2026-12-27 — Hostinger deployment PDF
 
 - Added a 19-page deployment manual with linked contents, database checks, separate app settings, scheduled jobs, a launch checklist, Android signing and recovery instructions.

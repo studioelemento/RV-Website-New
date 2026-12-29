@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { reviewCaptchaRequiredFromEnv } from "@shared/review-captcha";
 import { reviewCaptchaAction, reviewPolicyVersion } from "@shared/reviews";
 import { catalogueProductId } from "@/db/catalogue";
 import { persistProductReview } from "@/db/reviews";
@@ -17,15 +18,17 @@ export async function submitProductReview(slug: string, review: ValidReviewSubmi
   const product = await catalogueProductId(slug);
   if (!product) return { kind: "not_found" } as const;
 
-  const captcha = await verifyCaptchaToken({
-    token: review.captchaToken,
-    idempotencyKey: review.submissionKey,
-    expectedAction: reviewCaptchaAction,
-  });
-  if (!captcha.ok) {
-    if (captcha.reason === "unavailable") return { kind: "captcha_unavailable" } as const;
-    if (captcha.reason === "expired_or_reused") return { kind: "captcha_expired" } as const;
-    return { kind: "captcha_invalid" } as const;
+  if (reviewCaptchaRequiredFromEnv(process.env.ENABLE_REVIEW_CAPTCHA)) {
+    const captcha = await verifyCaptchaToken({
+      token: review.captchaToken,
+      idempotencyKey: review.submissionKey,
+      expectedAction: reviewCaptchaAction,
+    });
+    if (!captcha.ok) {
+      if (captcha.reason === "unavailable") return { kind: "captcha_unavailable" } as const;
+      if (captcha.reason === "expired_or_reused") return { kind: "captcha_expired" } as const;
+      return { kind: "captcha_invalid" } as const;
+    }
   }
 
   const now = new Date();

@@ -98,7 +98,7 @@ export function ProductReviewForm({ slug, productName, captchaConfig, onClose }:
       title,
       body,
       privacyAcknowledged,
-      captchaToken,
+      ...(captchaConfig.enabled ? { captchaToken } : {}),
       website: formData.get("website") ?? "",
     };
     const fingerprint = JSON.stringify({
@@ -330,17 +330,22 @@ export function ProductReviewForm({ slug, productName, captchaConfig, onClose }:
             </TextLink>
           </div>
 
-          <CaptchaWidget
-            config={captchaConfig}
-            action={reviewCaptchaAction}
-            resetSignal={resetSignal}
-            onTokenChange={setCaptchaToken}
-            onStatusError={setCaptchaError}
-            error={captchaError ?? errors?.captchaToken}
-          />
+          {captchaConfig.enabled ? (
+            <CaptchaWidget
+              config={captchaConfig}
+              action={reviewCaptchaAction}
+              resetSignal={resetSignal}
+              onTokenChange={setCaptchaToken}
+              onStatusError={setCaptchaError}
+              error={captchaError ?? errors?.captchaToken}
+            />
+          ) : null}
 
           <div className="pdp-review-form-actions">
-            <Button type="submit" disabled={pending || !captchaConfig.configured}>
+            <Button
+              type="submit"
+              disabled={pending || (captchaConfig.enabled && !captchaConfig.configured)}
+            >
               {pending ? "Submitting review…" : "Submit Review"}
             </Button>
             <Button type="button" variant="quiet" onClick={onClose} disabled={pending}>

@@ -1,9 +1,13 @@
 import "server-only";
+import { reviewCaptchaRequiredFromEnv } from "@shared/review-captcha";
 import { publicSiteEnabled } from "@shared/production-features";
 
 export type CaptchaClientConfig = {
   provider: "turnstile";
   siteKey: string;
+  /** Feature flag: CAPTCHA is required for review submit. */
+  enabled: boolean;
+  /** Valid public site key is present when enabled. */
   configured: boolean;
 };
 
@@ -13,6 +17,11 @@ export function reviewSubmissionEnabled() {
 }
 
 export function getCaptchaClientConfig(): CaptchaClientConfig {
+  const enabled = reviewCaptchaRequiredFromEnv(process.env.NEXT_PUBLIC_ENABLE_REVIEW_CAPTCHA);
+  if (!enabled) {
+    return { provider: "turnstile", siteKey: "", enabled: false, configured: false };
+  }
+
   const provider = (process.env.NEXT_PUBLIC_CAPTCHA_PROVIDER ?? "turnstile").trim().toLowerCase();
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "";
   const configured = provider === "turnstile"
@@ -22,6 +31,7 @@ export function getCaptchaClientConfig(): CaptchaClientConfig {
   return {
     provider: "turnstile",
     siteKey: configured ? siteKey : "",
+    enabled: true,
     configured,
   };
 }

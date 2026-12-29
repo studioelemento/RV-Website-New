@@ -1,3 +1,4 @@
+import { reviewCaptchaRequiredFromEnv } from "@shared/review-captcha";
 import { reviewLimits, type ReviewFieldErrors } from "@shared/reviews";
 
 export type ValidReviewSubmission = {
@@ -9,6 +10,10 @@ export type ValidReviewSubmission = {
   body: string;
   captchaToken: string;
 };
+
+function reviewCaptchaRequired() {
+  return reviewCaptchaRequiredFromEnv(process.env.ENABLE_REVIEW_CAPTCHA);
+}
 
 type ValidationResult =
   | { ok: true; data: ValidReviewSubmission }
@@ -104,8 +109,12 @@ export function validateReviewSubmission(input: unknown): ValidationResult {
 
   const captchaRaw = raw.captchaToken;
   const captchaToken = typeof captchaRaw === "string" ? captchaRaw.trim() : "";
-  if (!captchaToken || captchaToken.length > reviewLimits.captchaToken || controlCharPattern.test(captchaToken)) {
-    fields.captchaToken = "Complete the security verification check to continue.";
+  if (reviewCaptchaRequired()) {
+    if (!captchaToken || captchaToken.length > reviewLimits.captchaToken || controlCharPattern.test(captchaToken)) {
+      fields.captchaToken = "Complete the security verification check to continue.";
+    }
+  } else if (captchaToken && (captchaToken.length > reviewLimits.captchaToken || controlCharPattern.test(captchaToken))) {
+    fields.captchaToken = "Invalid security verification token.";
   }
 
   if (!rating || Object.keys(fields).length > 0) {
