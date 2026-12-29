@@ -28,10 +28,11 @@ Implemented in `createOrderFromCheckout` (`backend/src/services/orders/orders.ts
 6. **Immutable snapshot creation**: Atomically writes `Order` (`PENDING_PAYMENT` / `PENDING`), `OrderAddress` (`DELIVERY` + `BILLING`), `OrderItem` rows (capturing exact SKU, HSN, GST rate, unit/line regular & effective prices, allocated coupon discount, taxable amount, GST split, unit/line shipping weight), `InventoryReservation` (`ACTIVE`, default `INVENTORY_RESERVATION_TTL_MINUTES=15`), `CouponRedemption` (incrementing `Coupon.usedCount` under row lock if applied), initial `PaymentAttempt` (`RAZORPAY`, `PENDING`), and `OrderStatusHistory`.
 7. **Source conversion & PII cleanup**: Marks the originating `Cart` or `DirectPurchaseIntent` and `CheckoutDraft` as `CONVERTED` (`convertedAt`), scrubbing personal fields from `CheckoutDraft` while retaining immutable order records. Preserves regular `Cart` untouched during `BUY_NOW` conversions.
 
-## Unpaid Test Order Route (`/checkout/orders/[orderReference]`)
+## Payment and order status (`/checkout/orders/[orderReference]`)
 
-- Built under the distraction-free `(checkout)` route group (`website/src/app/(checkout)/checkout/orders/[orderReference]/page.tsx`) gated by `orderFunctionalityEnabled()` (`NODE_ENV === "development"` or `ENABLE_SITE_PREVIEW`, `ENABLE_CART_PREVIEW`, `ENABLE_CHECKOUT_PREVIEW`, `ENABLE_ORDER_PREVIEW` all `true`).
-- Clearly labels prepared orders as `PENDING_PAYMENT` / `PENDING` awaiting Razorpay integration in Phase 10, displays reservation countdown, immutable line/GST/weight breakdown, and guest `CancellationRequest` form (`10–500` chars).
+- The checkout displays the server total once GST-inclusive prices and weight-based shipping are known. Delivery state remains required for the GST split and address validation. A changed total requires review before submission.
+- After successful order creation, the website passes the order reference once in memory to the protected order route. The route opens Razorpay for an eligible, unexpired pending order with payments enabled. Refreshes and direct visits offer manual payment. An interrupted verification takes priority over a new attempt.
+- The compact pending screen shows the amount, reference and reservation countdown. View order details expands the items, addresses, summary and cancellation request. Shipping weight and slab details remain in the server record.
 - Protected SSR & API relays refuse unauthenticated or wrong-session visitors (`HTTP 403` / `"Order session protection"`). Never exposes confirmed-order copy prior to verified payment.
 
 ## Phase 9A Admin Order Management Extensions

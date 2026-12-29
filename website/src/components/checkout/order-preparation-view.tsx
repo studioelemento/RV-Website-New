@@ -11,12 +11,10 @@ import {
   Clock,
   CreditCard,
   Headset,
-  Loader2,
   MapPin,
   Package,
   Receipt,
   RotateCw,
-  Scale,
   ShieldAlert,
   User,
 } from "lucide-react";
@@ -30,6 +28,7 @@ import {
 import { Container } from "@/components/ui/layout";
 import { formatRupees } from "@/lib/catalogue-product";
 import {
+  consumePaymentHandoff,
   fetchOrderDetailRequest,
   postCreateRazorpayOrder,
   postOrderCancellationRequest,
@@ -71,7 +70,7 @@ function formatRemaining(targetIso: string, nowMs: number): string {
   const totalSec = Math.floor(diffMs / 1000);
   const mins = Math.floor(totalSec / 60);
   const secs = totalSec % 60;
-  return `${mins}m ${String(secs).padStart(2, "0")}s remaining`;
+  return `${mins}m ${String(secs).padStart(2, "0")}s`;
 }
 
 function AddressBlock({
@@ -110,6 +109,7 @@ export function OrderPreparationView({
   const [cancelSubmitting, setCancelSubmitting] = useState(false);
   const [cancelSuccessMsg, setCancelSuccessMsg] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
 
   // Phase 10A Razorpay Standard Checkout state
   type PaymentUiPhase =
@@ -130,6 +130,9 @@ export function OrderPreparationView({
 
   const pendingStorageKey = `rvb_rzp_pending_${orderReference}`;
   const order = outcome.kind === "ok" ? outcome.order : null;
+  const awaitingPayment = order?.orderStatus === "PENDING_PAYMENT" && order.paymentStatus === "PENDING";
+  const paymentInProgress = paymentPhase === "creating" || paymentPhase === "checkout_open" || paymentPhase === "verifying";
+  const paymentComplete = paymentPhase === "succeeded" || order?.paymentStatus === "PAID";
 
   useEffect(() => {
     if (!order || order.paymentStatus !== "PAID") return;
@@ -140,13 +143,8 @@ export function OrderPreparationView({
     });
   }, [order]);
 
-  const isPaidFamily = Boolean(
-    order &&
-      (order.paymentStatus === "PAID" ||
-        order.paymentStatus === "PARTIALLY_REFUNDED" ||
-        order.paymentStatus === "REFUNDED"),
-  );
-  const isReservationExpired = Boolean(
+  const isPaidFamily = paymentComplete || order?.paymentStatus === "PARTIALLY_REFUNDED" || order?.paymentStatus === "REFUNDED";
+  const isReservationExpired = order?.orderStatus === "EXPIRED" || Boolean(
     order &&
       nowMs !== null &&
       order.orderStatus === "PENDING_PAYMENT" &&
@@ -232,8 +230,9 @@ export function OrderPreparationView({
     [orderReference, pendingStorageKey, clearPendingVerification],
   );
 
-  async function handleProceedToPayment() {
-    if (!order || paymentLockRef.current || isPaidFamily || isReservationExpired) return;
+  const handleProceedToPayment = useCallback(async () => {
+    if (!order?.paymentLiveEnabled || !awaitingPayment || paymentComplete || paymentLockRef.current
+      || pendingVerification || new Date(order.reservationExpiresAt).getTime() <= Date.now()) return;
     paymentLockRef.current = true;
     setPaymentPhase("creating");
     setPaymentMessage("Preparing secure Razorpay payment order…");
@@ -295,7 +294,22 @@ export function OrderPreparationView({
       setPaymentMessage(err instanceof Error ? err.message : "Unable to open Razorpay Checkout.");
       paymentLockRef.current = false;
     }
-  }
+  }, [order, awaitingPayment, paymentComplete, pendingVerification, runVerifyPayload]);
+
+  useEffect(() => {
+    if (!order || order.orderReference !== orderReference) return;
+    const timer = window.setTimeout(() => {
+      if (!consumePaymentHandoff(orderReference)) return;
+      // A previous callback must be verified before offering another payment.
+      try {
+        if (window.sessionStorage.getItem(pendingStorageKey)) return;
+      } catch {
+        // The in-memory handoff still works when storage is unavailable.
+      }
+      void handleProceedToPayment();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [orderReference, order, pendingStorageKey, handleProceedToPayment]);
 
   useEffect(() => {
     if (!order || order.orderStatus !== "PENDING_PAYMENT") return;
@@ -432,18 +446,16 @@ export function OrderPreparationView({
           {order && (
             <>
               <header className="co-intro">
-                <p className="co-eyebrow">
-                  {isPaidFamily
-                    ? "Order confirmed"
-                    : order.orderStatus === "EXPIRED" || isReservationExpired
-                      ? "Reservation expired"
-                      : "Order awaiting payment"}
-                </p>
-                <h1 className="co-title">Order {order.orderReference}</h1>
+                <p className="co-eyebrow">{awaitingPayment && !isReservationExpired && !paymentComplete ? "Total payable" : "Order status"}</p>
+                <h1 className="co-title">
+                  {paymentComplete && awaitingPayment ? "Payment verified" : isReservationExpired ? "Reservation expired" : awaitingPayment
+                    ? money(order.pricing.finalPayableAmount)
+                    : order.orderStatus.replaceAll("_", " ").toLowerCase()}
+                </h1>
                 <div className="co-subtitle-row">
                   <p className="co-subtitle">
-                    Created {formatDateTime(order.createdAt)} · Status:{" "}
-                    <strong>{order.orderStatus}</strong> · Payment: <strong>{order.paymentStatus}</strong>
+                    Order {order.orderReference}
+                    {!awaitingPayment && <> · {formatDateTime(order.createdAt)}</>}
                   </p>
                   {order.isPreviewFixtureOrder && (
                     <span className="co-source-pill">
@@ -453,7 +465,7 @@ export function OrderPreparationView({
                 </div>
               </header>
 
-              <div className="co-grid">
+              <div className={awaitingPayment && !showDetails ? "co-payment-compact" : "co-grid"}>
                 <div className="co-form-col">
                   {/* Reservation & Payment State Notice */}
                   <section className="co-order-alert" aria-labelledby="co-order-status-heading">
@@ -466,7 +478,7 @@ export function OrderPreparationView({
                           </h2>
                         </div>
                         <p className="co-order-alert-copy">
-                          Your online payment has been verified ({order.paymentStatus}).
+                          Your online payment has been verified.
                           {order.paidAt ? ` Paid on ${formatDateTime(order.paidAt)}.` : ""}
                         </p>
                       </>
@@ -477,21 +489,19 @@ export function OrderPreparationView({
                           <h2 className="co-section-title" id="co-order-status-heading">
                             {paymentPhase === "pending_verification"
                               ? "Payment verification pending"
-                              : order.orderStatus === "EXPIRED" || isReservationExpired
-                                ? "Reservation expired"
-                                : "Payment pending & inventory reservation"}
+                              : isReservationExpired ? "Reservation expired"
+                                : paymentPhase === "creating" ? "Opening Razorpay…" : "Payment pending"}
                           </h2>
                         </div>
-                        <p className="co-order-alert-copy">
-                          {paymentMessage
-                            ? paymentMessage
+                        <p className="co-order-alert-copy" role="status">
+                          {paymentMessage ?? (isReservationExpired
+                            ? "Please place a new order to continue."
                             : order.paymentLiveEnabled
-                              ? "Complete your payment securely via Razorpay before your inventory reservation expires."
-                              : (order.paymentReadinessReason ||
-                                "This record is an unpaid order prepared for payment integration. It is not a confirmed order, and no charge has been initiated.")}
+                              ? "Complete payment with Razorpay to confirm your order."
+                              : "Online payment is currently unavailable. Please contact us for assistance.")}
                         </p>
 
-                        {order.orderStatus === "PENDING_PAYMENT" && !isReservationExpired && (
+                        {awaitingPayment && !isReservationExpired && (
                           <div style={{ marginTop: 14, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
                             {paymentPhase === "pending_verification" && pendingVerification ? (
                               <button
@@ -503,36 +513,14 @@ export function OrderPreparationView({
                                 <RotateCw size={15} aria-hidden="true" />
                                 Check Payment Status
                               </button>
-                            ) : order.paymentLiveEnabled ? (
+                            ) : order.paymentLiveEnabled && !paymentInProgress ? (
                               <button
                                 type="button"
                                 className="co-primary-btn co-primary-btn--inline"
                                 onClick={() => void handleProceedToPayment()}
-                                disabled={
-                                  paymentPhase === "creating" ||
-                                  paymentPhase === "checkout_open" ||
-                                  paymentPhase === "verifying"
-                                }
                               >
-                                {paymentPhase === "creating" ||
-                                paymentPhase === "checkout_open" ||
-                                paymentPhase === "verifying" ? (
-                                  <>
-                                    <Loader2 size={15} className="animate-spin" aria-hidden="true" />
-                                    {paymentPhase === "verifying"
-                                      ? "Verifying Payment…"
-                                      : paymentPhase === "checkout_open"
-                                        ? "Awaiting Checkout…"
-                                        : "Starting Payment…"}
-                                  </>
-                                ) : (
-                                  <>
-                                    <CreditCard size={15} aria-hidden="true" />
-                                    {paymentPhase === "failed" || paymentPhase === "dismissed"
-                                      ? "Retry Payment"
-                                      : "Proceed to Payment"}
-                                  </>
-                                )}
+                                <CreditCard size={15} aria-hidden="true" />
+                                {paymentPhase === "failed" || paymentPhase === "dismissed" ? "Retry payment" : "Pay with Razorpay"}
                               </button>
                             ) : null}
 
@@ -543,7 +531,15 @@ export function OrderPreparationView({
                         )}
                       </>
                     )}
-                    <dl className="co-order-meta-grid">
+                    {awaitingPayment && !paymentComplete && !isReservationExpired && nowMs !== null && (
+                      <p className="co-order-alert-copy">Reservation expires in {formatRemaining(order.reservationExpiresAt, nowMs)}.</p>
+                    )}
+                    {awaitingPayment && (
+                      <button type="button" className="co-secondary-btn" onClick={() => setShowDetails(!showDetails)} aria-expanded={showDetails}>
+                        {showDetails ? "Hide order details" : "View order details"}
+                      </button>
+                    )}
+                    {!awaitingPayment && <dl className="co-order-meta-grid">
                       <div>
                         <dt>Order status</dt>
                         <dd>{order.orderStatus}</dd>
@@ -557,7 +553,7 @@ export function OrderPreparationView({
                         <dd>
                           {order.orderStatus === "PENDING_PAYMENT"
                             ? nowMs !== null
-                              ? `${formatRemaining(order.reservationExpiresAt, nowMs)} (until ${formatDateTime(order.reservationExpiresAt)})`
+                              ? `${formatRemaining(order.reservationExpiresAt, nowMs)} remaining (until ${formatDateTime(order.reservationExpiresAt)})`
                               : `Until ${formatDateTime(order.reservationExpiresAt)}`
                             : `Ended (${order.orderStatus})`}
                         </dd>
@@ -571,7 +567,7 @@ export function OrderPreparationView({
                             : "Razorpay online only (disabled in Admin Integrations)"}
                         </dd>
                       </div>
-                    </dl>
+                    </dl>}
                   </section>
 
                   {/* Line Items Snapshot */}
@@ -583,11 +579,8 @@ export function OrderPreparationView({
                         </span>
                         <div>
                           <h2 className="co-section-title" id="co-order-items-heading">
-                            Immutable order items snapshot
+                            Your items
                           </h2>
-                          <p className="co-section-desc">
-                            Commercial SKU, HSN, GST rate, shipping weight, and allocated discounts captured at preparation.
-                          </p>
                         </div>
                       </div>
                     </div>
@@ -600,7 +593,7 @@ export function OrderPreparationView({
                               {item.brandName && <p className="co-item-brand">{item.brandName}</p>}
                               <h3 className="co-order-item-name">{item.productName}</h3>
                               <p className="co-item-meta">
-                                SKU: {item.sku}
+                                {item.quantity} × {money(item.unitEffectivePrice)}
                                 {item.variationSummary ? ` · ${item.variationSummary}` : ""}
                                 {item.packageInformation ? ` · ${item.packageInformation}` : ""}
                               </p>
@@ -608,38 +601,6 @@ export function OrderPreparationView({
                             <p className="co-order-item-total">{money(item.lineDiscountedGross)}</p>
                           </div>
 
-                          <dl className="co-order-item-specs">
-                            <div>
-                              <dt>Qty × Effective price</dt>
-                              <dd>
-                                {item.quantity} × {money(item.unitEffectivePrice)}
-                              </dd>
-                            </div>
-                            <div>
-                              <dt>HSN &amp; GST rate (inclusive)</dt>
-                              <dd>
-                                {item.hsnCode} · {item.gstRate}%
-                              </dd>
-                            </div>
-                            <div>
-                              <dt>Taxable / Included GST</dt>
-                              <dd>
-                                {money(item.taxableAmount)} / {money(item.gstAmount)}
-                              </dd>
-                            </div>
-                            <div>
-                              <dt>Shipping weight</dt>
-                              <dd>
-                                {item.unitShippingWeightGrams} g × {item.quantity} = {item.lineShippingWeightGrams} g
-                              </dd>
-                            </div>
-                            {Number(item.couponDiscountAllocated) > 0 && (
-                              <div>
-                                <dt>Allocated coupon discount</dt>
-                                <dd>−{money(item.couponDiscountAllocated)}</dd>
-                              </div>
-                            )}
-                          </dl>
                         </li>
                       ))}
                     </ul>
@@ -896,12 +857,10 @@ export function OrderPreparationView({
                   <section className="co-summary">
                     <div className="co-summary-head">
                       <div>
-                        <p className="co-eyebrow">Prepared snapshot</p>
                         <h2 className="co-summary-title" id="co-order-summary-title">
-                          Commercial summary
+                          Order summary
                         </h2>
                       </div>
-                      <span className="co-summary-qty">{order.orderStatus}</span>
                     </div>
 
                     <dl className="co-totals" style={{ marginTop: "1rem" }}>
@@ -928,15 +887,7 @@ export function OrderPreparationView({
                         </>
                       )}
                       <div className="co-totals-row">
-                        <dt>
-                          <span>
-                            <Scale size={13} aria-hidden="true" style={{ display: "inline", marginRight: 5 }} />
-                            Shipping ({order.pricing.totalShippingWeightGrams} g)
-                          </span>
-                          <span className="co-totals-sub">
-                            Slab {order.pricing.shippingSlabMinGrams}–{order.pricing.shippingSlabMaxGrams} g · Weight-based only
-                          </span>
-                        </dt>
+                        <dt>Shipping</dt>
                         <dd>{money(order.pricing.shippingCharge)}</dd>
                       </div>
                     </dl>
@@ -944,7 +895,7 @@ export function OrderPreparationView({
                     <div className="co-tax-breakdown">
                       <p className="co-tax-heading">
                         <Receipt size={13} aria-hidden="true" />
-                        <span>GST breakdown ({order.pricing.taxSupplyType})</span>
+                        <span>GST included in product prices</span>
                       </p>
                       <dl className="co-tax-list">
                         <div className="co-tax-item">
@@ -976,19 +927,11 @@ export function OrderPreparationView({
                           </div>
                         )}
                       </dl>
-                      <p className="co-tax-note">All product prices include GST.</p>
                     </div>
 
                     <div className="co-grand">
-                      <span className="co-grand-label">Payable total ({order.paymentStatus})</span>
+                      <span className="co-grand-label">Order total</span>
                       <span className="co-grand-amount">{money(order.pricing.finalPayableAmount)}</span>
-                      <p className="co-grand-note">
-                        {isPaidFamily
-                          ? `Payment verified via Razorpay (${order.paymentStatus}).`
-                          : order.paymentLiveEnabled
-                            ? `Order in ${order.orderStatus} awaiting online payment via Razorpay.`
-                            : `Order created in ${order.orderStatus}. Online payments are currently disabled in Admin Integrations.`}
-                      </p>
                     </div>
                   </section>
 

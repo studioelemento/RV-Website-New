@@ -1,5 +1,9 @@
 # Development status
 
+- One-click payment initiation and early final totals are locally verified with simulated payments. The live website needs redeployment and a controlled payment check.
+
+- Checkout estimate includes quoted shipping when available. Local checks passed. Hostinger still needs the supplier GST state and the updated website build.
+
 - Checkout wording is locally verified. The payment badge reflects the backend verification flag. The live gateway and signed webhook delivery still require confirmation.
 
 - Public site is on by default (2026-12-29): `ENABLE_PUBLIC_SITE` is not required; optional kill switch `=false` only. No Admin panel control.

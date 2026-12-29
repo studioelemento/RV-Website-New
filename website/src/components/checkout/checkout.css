@@ -1371,7 +1371,24 @@
   color: #8f2d2d;
 }
 
-/* Phase 5D Unpaid Test Order View */
+.co-payment-compact {
+  max-width: 34rem;
+  margin: 0 auto;
+}
+.co-main:has(.co-payment-compact) .co-intro {
+  text-align: center;
+}
+.co-main:has(.co-payment-compact) .co-subtitle-row {
+  justify-content: center;
+}
+.co-payment-compact .co-form-col > :not(.co-order-alert),
+.co-payment-compact .co-side-col {
+  display: none;
+}
+.co-order-alert > .co-secondary-btn {
+  margin-top: 1rem;
+}
+
 .co-order-alert {
   margin-bottom: 1.5rem;
   padding: clamp(1.15rem, 2.2vw, 1.5rem);

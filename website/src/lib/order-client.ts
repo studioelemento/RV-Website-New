@@ -54,6 +54,19 @@ async function requestOrderJson<T>(
   }
 }
 
+// A single in-memory handoff survives client navigation, but not refresh or a shared link.
+let paymentHandoff: string | null = null;
+
+export function requestPaymentOnArrival(orderReference: string) {
+  paymentHandoff = orderReference;
+}
+
+export function consumePaymentHandoff(orderReference: string): boolean {
+  if (paymentHandoff !== orderReference) return false;
+  paymentHandoff = null;
+  return true;
+}
+
 export function postCreateOrderRequest(payload: unknown) {
   return requestOrderJson<{ order: PublicOrderDetail }>("/api/orders", {
     method: "POST",
