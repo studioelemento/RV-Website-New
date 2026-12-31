@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-31 — README Hostinger and database
+
+- Documented Hostinger three-app deploy settings (`hostinger.cjs`, `RVB_APP`, empty output), production MySQL / phpMyAdmin access, SMTP + `process-notifications` cron, and administrator email changes via `AdminUser` in the root README.
+
 ## 2026-12-30 — Direct payment
 
 - Checkout shows the full known total before state selection, opens Razorpay from a single checkout action and reduces the pending order screen to payment and recovery controls.

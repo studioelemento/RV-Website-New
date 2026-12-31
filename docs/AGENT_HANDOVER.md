@@ -1,5 +1,9 @@
 # Development Agent Handover
 
+## README Hostinger and database (2026-12-31)
+
+- Root README now summarizes verified Hostinger Cloud deployment (three apps, `Other` + `hostinger.cjs`, shared MySQL, phpMyAdmin via plan databases, SMTP env + cron wrapper, `AdminUser` email changes). Detailed steps remain in `docs/HOSTINGER_RELEASE_SETUP.md`, `docs/HOSTINGER_CLOUD_STEP_BY_STEP.md`, and `docs/HOSTINGER_CRON_CONFIGURATION.md`. Documentation only; no code or production mutation.
+
 ## Direct checkout payment (2026-12-30)
 
 - Website checkout displays the server total before delivery state selection and opens Razorpay after order creation via a single-use client handoff. The protected order screen supplies retry, verification recovery and expandable details. Website lint, type checking, production build and isolated Edge tests with mocked requests and Razorpay passed. No production deployment, live payment or database changes. Verify the hosted flow after deployment.
