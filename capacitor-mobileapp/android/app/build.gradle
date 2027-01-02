@@ -52,9 +52,6 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
-if (!workspaceDemo) {
-    if (!file('google-services.json').exists()) {
-        throw new GradleException('Firebase Android client configuration is required for the administrator app. Demo builds do not need it.')
-    }
+if (!workspaceDemo && file('google-services.json').exists()) {
     apply plugin: 'com.google.gms.google-services'
 }

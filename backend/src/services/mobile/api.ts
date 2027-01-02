@@ -45,7 +45,7 @@ export async function handleMobileRequest(request: Request, parts: string[]) {
       if (!limit.allowed || !globalLimit.allowed) return failure(429, "RATE_LIMITED", "Too many sign-in attempts. Try again later.");
       if (section === "login") {
         if (!identifier.includes("@") || typeof body.password !== "string" || body.password.length > 128) return failure(422, "INVALID_LOGIN", "Enter your administrator email and password.");
-        const result = await loginAdminWithPassword(identifier, body.password, correlationId, db, now, "MOBILE");
+        const result = await loginAdminWithPassword(identifier, body.password, correlationId, db, now, "Android app", "MOBILE");
         return result.ok ? success(result) : failure(401, result.code, result.message);
       }
       if (!/^[A-Za-z0-9_-]{32,128}$/.test(identifier)) return failure(422, "INVALID_CHALLENGE", "Sign in again.");

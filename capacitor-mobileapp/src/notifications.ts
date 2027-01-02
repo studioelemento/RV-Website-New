@@ -3,11 +3,12 @@ import { PushNotifications } from "@capacitor/push-notifications";
 import { parseMobileTarget } from "../../shared/mobile-admin";
 import { api, demoMode } from "./platform";
 export type Target = NonNullable<ReturnType<typeof parseMobileTarget>>;
+const pushConfigured = import.meta.env.VITE_PUSH_CONFIGURED === "true";
 export async function listenForPush(
   open: (target: Target) => void,
   notice: (message: string) => void,
 ) {
-  if (!Capacitor.isNativePlatform() || demoMode) return () => {};
+  if (!Capacitor.isNativePlatform() || demoMode || !pushConfigured) return () => {};
   const listeners: PluginListenerHandle[] = [];
   listeners.push(
     await PushNotifications.addListener(
@@ -43,6 +44,10 @@ export async function enablePush(status: (message: string) => void) {
   }
   if (!Capacitor.isNativePlatform())
     throw new Error("Push notifications require the installed Android app.");
+  if (!pushConfigured) {
+    status("Push notifications are disabled in this build (Firebase not configured).");
+    return;
+  }
   stopPushRegistration();
   await PushNotifications.createChannel({
     id: "admin-activity",
