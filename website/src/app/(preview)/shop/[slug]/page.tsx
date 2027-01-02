@@ -17,6 +17,11 @@ function absoluteMediaUrl(url: string) {
   return new URL(url, siteOrigin()).href;
 }
 
+function socialShareImageUrl(url: string) {
+  if (url.startsWith("https://")) return url;
+  return `${siteOrigin()}/_next/image?url=${encodeURIComponent(url)}&w=640&q=75`;
+}
+
 function isPreviewMode() {
   return !isSitePubliclyIndexable();
 }
@@ -120,7 +125,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const canonical = product.seo.canonicalUrl ?? `https://rvbrothers.in/shop/${encodeURIComponent(product.seo.canonicalSlug)}`;
   const ogTitle = product.seo.openGraphTitle ?? title;
   const ogDescription = product.seo.openGraphDescription ?? description;
-  const ogImage = product.seo.openGraphImage ?? product.image;
+  const ogImage = product.image ?? product.images[0] ?? product.seo.openGraphImage;
   const allowIndex = !isPreviewMode() && product.seo.indexable;
 
   return {
@@ -135,8 +140,25 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       siteName: "RV Brothers Business Consortium",
       type: "website",
       locale: "en_IN",
-      ...(ogImage && { images: [{ url: absoluteMediaUrl(ogImage.url), alt: ogImage.alt || product.name }] }),
+      ...(ogImage && {
+        images: [
+          {
+            url: socialShareImageUrl(ogImage.url),
+            width: 640,
+            height: 640,
+            alt: ogImage.alt || product.name,
+          },
+        ],
+      }),
     },
+    ...(ogImage && {
+      twitter: {
+        card: "summary_large_image",
+        title: ogTitle,
+        description: ogDescription,
+        images: [socialShareImageUrl(ogImage.url)],
+      },
+    }),
   };
 }
 

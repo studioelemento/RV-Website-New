@@ -32,11 +32,11 @@ export function getCanonicalOrigin(configuredOrigin?: string | null): string {
  * NODE_ENV=production) cannot accidentally become publicly indexable.
  */
 export function isSitePubliclyIndexable(): boolean {
+  if (process.env.NODE_ENV !== "production") return false;
   if (!publicSiteEnabled()) return false;
-  if (process.env.ENABLE_SITE_PREVIEW === "true") return false;
-  if (process.env.ALLOW_SEARCH_INDEXING !== "true") return false;
+  if (process.env.ALLOW_SEARCH_INDEXING === "false") return false;
 
-  const envUrl = process.env.WEBSITE_URL?.trim() || process.env.NEXT_PUBLIC_SITE_URL?.trim() || "";
+  const envUrl = process.env.WEBSITE_URL?.trim() || process.env.NEXT_PUBLIC_SITE_URL?.trim() || DEFAULT_PRODUCTION_ORIGIN;
   try {
     const url = new URL(envUrl);
     if (url.protocol !== "https:") return false;
